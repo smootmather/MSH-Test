@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-title" content="Sternenmathe">
 <meta name="theme-color" content="#0f1e45">
 <title>Sternenmathe</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
@@ -182,6 +184,7 @@ function fresh(){return {v:1,stars:0,t:{},err:{},days:{},plan:{done:[],exam:null
 function norm(s){const f=fresh();if(!s||typeof s!=='object')return f;for(const k in f)if(s[k]===undefined)s[k]=f[k];if(!s.plan.done)s.plan.done=[];return s}
 let state=fresh();
 try{const raw=localStorage.getItem(LSK);if(raw)state=norm(JSON.parse(raw))}catch(e){}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 let dbDoc=null,sync='local',wTimer=null,writing=false,dirty=false;
 function save(){state.updated=Date.now();try{localStorage.setItem(LSK,JSON.stringify(state))}catch(e){}dirty=true;clearTimeout(wTimer);wTimer=setTimeout(flush,1200)}
 async function flush(){if(!dbDoc||writing||!dirty)return;writing=true;dirty=false;
@@ -552,7 +555,7 @@ function renderParents(){const days=Object.entries(state.days).filter(([,d])=>d.
   const errs=Object.entries(state.err).filter(e=>e[1]>=1).sort((a,b)=>b[1]-a[1]).slice(0,6);
   const ex=state.plan.exam;
   const exH=ex?`<h3>Probearbeit vom ${ex.date.split('-').reverse().join('.')}: ${ex.ok} von ${ex.n} richtig</h3>${TIDS.map(t=>{const r=ex.res[t];if(!r)return '';const p=Math.round(r[0]/r[1]*100);return `<div class="hb"><span style="width:12em">${T[t].name}</span><span class="hbar"><i style="width:${p}%;background:${p>=75?'#17834f':p>=50?'#e0a21b':'#c9372f'}"></i></span><span>${r[0]}/${r[1]}</span></div>`}).join('')}`:'<p class="muted">Noch keine Probearbeit geschrieben.</p>';
-  const syncTxt=sync==='cloud'?'Gespeichert in deinem Claude-Konto (Datenbank dieser App, privat für dein Konto) und zusätzlich auf diesem Gerät.':sync==='error'?'Das Konto ist gerade nicht erreichbar. Der Lernstand liegt sicher auf diesem Gerät und wird später nachgetragen.':'Nur auf diesem Gerät gespeichert (Browser-Speicher). Öffne die App über den claude.ai-Link und sei angemeldet, dann wird auch im Konto gespeichert.';
+  const syncTxt=sync==='cloud'?'Gespeichert in deinem Claude-Konto (Datenbank dieser App, privat für dein Konto) und zusätzlich auf diesem Gerät.':sync==='error'?'Das Konto ist gerade nicht erreichbar. Der Lernstand liegt sicher auf diesem Gerät und wird später nachgetragen.':'Gespeichert auf diesem iPad im Browser-Speicher von Safari. Er bleibt nach dem Schließen erhalten. Kopiere zur Sicherheit ab und zu den Sicherungscode unten (z. B. in Notizen).';
   V.innerHTML=`<h1>Elternübersicht</h1>
   <div class="card"><h2>Geübte Tage</h2>${rows?`<div class="scroll"><table class="t"><tr><th>Tag</th><th class="r">Aufgaben</th><th class="r">1. Versuch richtig</th><th class="r">Zeit</th><th>Ziel</th></tr>${rows}</table></div>`:'<p class="muted">Noch keine Übungstage.</p>'}
    <p class="muted">Insgesamt ${state.stars} Sterne · Plan-Abschnitte erledigt: ${state.plan.done.length} von ${SESS.length}</p></div>
