@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sternenmathe">
+<meta name="theme-color" content="#0f1e45">
+<title>Sternenmathe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, ruhig, ermutigend – kurze Sätze, per Du
+   IDEA: ein Adventskalender-Nachthimmel, der sich mit Sternen füllt
+   PICTURE: Winterhimmel mit Dorf, Fenster leuchten bei Tageszielen
+   COLOUR and TYPE: Mitternachtsblau, Kerzengold, Schnee-Weiß, Tannengrün; Nunito
+   LAYOUT: Himmel oben, darunter Karten; Übung: Bild links, Eingabe rechts (quer) */
+:root{color-scheme:dark;--n:#0f1e45;--n2:#1a3170;--g:#ffc83d;--g2:#ffe9a8;--sn:#fbf8f1;--ink:#18203f;--mu:#5b6488;--be:#c9372f;--pi:#1d6a50;--ok:#17834f;--line:#d9d3c4;--blue:#2a63c9}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:linear-gradient(180deg,#0b1636,#13265a 60%,#1b3473);background-attachment:fixed;color:var(--sn);font:17px/1.5 Nunito,"Avenir Next",system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+header{display:flex;align-items:center;gap:10px;padding:10px max(3vw,12px);position:sticky;top:0;z-index:5;background:rgba(11,22,54,.92);backdrop-filter:blur(6px);flex-wrap:wrap}
+.logo{font-weight:900;font-size:20px;display:flex;align-items:center;gap:8px;margin-right:auto}
+.logo svg{width:28px;height:28px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button,.ib{background:rgba(255,255,255,.08);border:0;border-radius:14px;padding:10px 14px;min-height:48px;font-weight:800;font-size:16px}
+nav button.on{background:var(--g);color:var(--ink)}
+.cnt{display:flex;align-items:center;gap:6px;font-weight:900;font-size:20px;color:var(--g);padding:0 6px}
+.cnt svg{width:26px;height:26px}
+main{max-width:1180px;margin:0 auto;padding:14px max(3vw,12px) 60px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:6px 0 10px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 10px}
+h3{font-size:19px;margin:16px 0 6px}
+.card{background:var(--sn);color:var(--ink);border-radius:22px;padding:clamp(16px,2.6vw,28px);margin:14px 0;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.muted{color:var(--mu)}
+.btn{border:0;border-radius:18px;padding:14px 22px;min-height:56px;font-weight:900;font-size:19px;background:#e9e3d4;color:var(--ink)}
+.btn.main{background:var(--g);color:var(--ink);box-shadow:0 4px 0 #c99712}
+.btn.main:active{transform:translateY(2px);box-shadow:0 2px 0 #c99712}
+.btn.sec{background:#e4ebfa;color:var(--blue)}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sky{position:relative;border-radius:22px;overflow:hidden;background:#0b1636;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.sky svg{display:block;width:100%;height:auto}
+.skyinfo{position:absolute;left:18px;top:14px;right:18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;pointer-events:none}
+.pill{background:rgba(11,22,54,.7);border-radius:999px;padding:6px 14px;font-weight:800}
+.pill b{color:var(--g)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{background:#ece6d6;border-radius:999px;padding:6px 12px;font-weight:800;font-size:15px}
+.bar{height:14px;background:#e6e0d0;border-radius:99px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--g),#ffdf7e);border-radius:99px}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:10px}
+.day{border-radius:14px;background:#f0ebdf;padding:8px;font-size:13px;line-height:1.25;min-height:86px}
+.day b{display:block;font-size:16px}
+.day.today{background:var(--g2);outline:3px solid var(--g)}
+.day.done{background:#dff1e6}
+.day.past{opacity:.6}
+.day.exam{background:#f7dcd9}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tc{background:var(--sn);color:var(--ink);border:0;border-radius:20px;padding:16px;text-align:left;min-height:120px;display:flex;flex-direction:column;gap:6px}
+.tc small{color:var(--mu);font-weight:700}
+.lvl{display:flex;gap:3px}.lvl svg{width:20px;height:20px}
+.tag{display:inline-block;background:var(--be);color:#fff;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:800}
+/* practice */
+.ph{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ph .t{font-weight:900;font-size:18px;margin-right:auto}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.2)}
+.dots i.d{background:var(--g)}.dots i.c{background:#fff}
+.q{font-size:clamp(20px,2.6vw,25px);font-weight:800;line-height:1.35;margin-bottom:10px}
+.tw{display:grid;gap:16px;align-items:start}
+@media(min-width:880px){.tw.two{grid-template-columns:minmax(0,1fr) 360px}}
+.vis svg{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.vis .stage{background:#fff;border-radius:16px;border:2px solid var(--line);overflow:hidden}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 3px;font-weight:900}
+.fr>span:first-child{border-bottom:3px solid currentColor;padding:0 4px}
+.fr>span{padding:0 4px}
+.mx{white-space:nowrap;font-weight:900}
+.box{display:inline-block;min-width:1.4em;border:3px dashed var(--blue);border-radius:8px;text-align:center;color:var(--blue)}
+.big{font-size:64px;line-height:1;font-family:"Times New Roman",serif;font-style:italic;color:var(--blue);display:inline-block;margin-left:8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.opt{border:3px solid var(--line);background:#fff;color:var(--ink);border-radius:18px;min-height:64px;padding:10px;font-weight:900;font-size:19px}
+.opts.cmp{grid-template-columns:repeat(3,minmax(0,110px));justify-content:center}
+.opts.cmp .opt{font-size:40px;min-height:90px}
+.opts.gr .opt{font-size:40px;font-family:"Times New Roman",serif;font-style:italic}
+.opt.no{opacity:.4;border-color:#e3a7a2}
+.opt.yes{border-color:var(--ok);background:#e2f4e9}
+.opt.sel{border-color:var(--blue);background:#e4ebfa}
+.pad{background:#f1ece0;border-radius:20px;padding:12px;max-width:380px}
+.disp{display:flex;align-items:center;justify-content:center;gap:10px;min-height:120px;margin-bottom:10px}
+.fb_{display:block}
+.fld{min-width:74px;min-height:52px;border:3px solid #cfc6b0;background:#fff;color:var(--ink);border-radius:12px;font-size:30px;font-weight:900;padding:0 8px}
+.fld.on{border-color:var(--blue);box-shadow:0 0 0 3px #c8d8fb}
+.frbox{display:flex;flex-direction:column;align-items:center;gap:4px}
+.frbox i{display:block;width:90px;height:4px;background:var(--ink);border-radius:2px}
+.unit{font-size:26px;font-weight:900;color:var(--ink)}
+.plbl{font-size:12px;color:var(--mu);font-weight:800;text-align:center}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keys button{min-height:60px;border:0;border-radius:14px;background:#fff;color:var(--ink);font-size:26px;font-weight:900;box-shadow:0 3px 0 #d7cfbb}
+.keys button:active{transform:translateY(2px);box-shadow:0 1px 0 #d7cfbb}
+.keys .k2{font-size:17px;background:#e4ebfa;color:var(--blue)}
+.fbk{margin-top:14px;border-radius:16px;font-weight:700}
+.fbk:empty{display:none}
+.fbk.good{background:#e2f4e9;color:#0f5c36;padding:14px 16px}
+.fbk.hint{background:#fff3d1;color:#6b4c00;padding:14px 16px}
+.fbk.sol{background:#e8eefc;color:#1b2a5c;padding:14px 16px}
+.fbk ol{margin:6px 0 0;padding-left:24px}.fbk li{margin:4px 0}
+.act{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+.gtools{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.gtools button{border:0;border-radius:12px;background:#e4ebfa;color:var(--blue);font-weight:900;min-height:48px;padding:6px 14px;font-size:16px}
+.tiles,.slots{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin:8px 0}
+.tile{border:3px solid var(--line);background:#fff;color:var(--ink);border-radius:16px;min-width:74px;min-height:84px;font-size:24px}
+.tile:disabled{opacity:.25}
+.slot{border:3px dashed #c7bfa9;border-radius:16px;min-width:74px;min-height:84px;background:transparent;color:var(--ink);font-size:24px}
+.lt{font-size:28px;font-weight:900;color:var(--mu)}
+.cardx{display:grid;gap:18px;align-items:center}
+@media(min-width:760px){.cardx{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.cardx svg{width:100%;height:auto}
+.cardx p{margin:6px 0}
+table.t{border-collapse:collapse;width:100%;font-size:16px}
+table.t td,table.t th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+table.t td.r,table.t th.r{text-align:right}
+textarea{width:100%;min-height:90px;font:15px/1.4 ui-monospace,Menlo,monospace;border-radius:12px;border:2px solid var(--line);padding:10px;color:var(--ink);background:#fff}
+.note{font-size:14px;color:var(--mu)}
+.hb{display:flex;align-items:center;gap:10px}
+.hbar{flex:1;height:12px;background:#e6e0d0;border-radius:9px;overflow:hidden}.hbar i{display:block;height:100%;border-radius:9px}
+.fly{position:fixed;z-index:50;width:40px;height:40px;pointer-events:none;transition:transform .9s cubic-bezier(.3,.7,.3,1),opacity .9s}
+@keyframes pop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.6);opacity:1}100%{transform:scale(1)}}
+@keyframes tw{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes snow{from{transform:translateY(-20px)}to{transform:translateY(540px)}}
+.st-new{animation:pop 1.2s ease-out both;transform-box:fill-box;transform-origin:center}
+.tw1{animation:tw 3s ease-in-out infinite}.tw2{animation:tw 4.5s ease-in-out infinite}
+.flake{animation:snow linear infinite}
+@media(prefers-reduced-motion:reduce){.st-new,.tw1,.tw2,.flake{animation:none}.fly{display:none}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--g);color:var(--ink);font-weight:900;padding:12px 20px;border-radius:16px;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.hide{display:none!important}
+@media(max-width:600px){nav button{padding:8px 10px;font-size:15px}.logo span{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg viewBox="0 0 40 40"><path d="M20 2l4.5 11.5L37 14l-9.8 7.8L30.6 34 20 27.3 9.4 34l3.4-12.2L3 14l12.5-.5z" fill="#ffc83d"/></svg><span>Sternenmathe</span></div>
+  <div class="cnt" id="cnt" title="Deine Sterne"><svg viewBox="0 0 40 40"><path d="M20 2l4.5 11.5L37 14l-9.8 7.8L30.6 34 20 27.3 9.4 34l3.4-12.2L3 14l12.5-.5z" fill="#ffc83d"/></svg><span id="cntn">0</span></div>
+  <nav id="nav">
+    <button data-v="home">Heute</button>
+    <button data-v="topics">Themen</button>
+    <button data-v="sky">Himmel</button>
+    <button data-v="parents">Eltern</button>
+    <button id="snd" aria-label="Töne an oder aus">Töne an</button>
+  </nav>
+</header>
+<main id="view"><div class="card">Einen Moment …</div></main>
+<script>
+{
+/* ================= Hilfsfunktionen ================= */
+const $=s=>document.querySelector(s);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const uniq=a=>[...new Set(a)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r1=x=>Math.round(x*10)/10;
+const D2R=Math.PI/180;
+const F=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const M=(w,n,d)=>w?`<span class="mx">${w}${n?' '+F(n,d):''}</span>`:F(n,d);
+const BOX='<span class="box">?</span>';
+let NOWF=()=>new Date();
+const pad2=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const todayStr=()=>dstr(NOWF());
+function dayNum(){const d=NOWF();if(d.getFullYear()<2026||(d.getFullYear()===2026&&d.getMonth()<11))return 0;if(d.getFullYear()>2026)return 99;return d.getDate()}
+const STAR='M20 2l4.5 11.5L37 14l-9.8 7.8L30.6 34 20 27.3 9.4 34l3.4-12.2L3 14l12.5-.5z';
+const starSvg=(c='#ffc83d')=>`<svg viewBox="0 0 40 40"><path d="${STAR}" fill="${c}"/></svg>`;
+
+/* ================= Speicher ================= */
+const LSK='sternenmathe-v1';
+function fresh(){return {v:1,stars:0,t:{},err:{},days:{},plan:{done:[],exam:null},sound:true,created:Date.now(),updated:0}}
+function norm(s){const f=fresh();if(!s||typeof s!=='object')return f;for(const k in f)if(s[k]===undefined)s[k]=f[k];if(!s.plan.done)s.plan.done=[];return s}
+let state=fresh();
+try{const raw=localStorage.getItem(LSK);if(raw)state=norm(JSON.parse(raw))}catch(e){}
+let dbDoc=null,sync='local',wTimer=null,writing=false,dirty=false;
+function save(){state.updated=Date.now();try{localStorage.setItem(LSK,JSON.stringify(state))}catch(e){}dirty=true;clearTimeout(wTimer);wTimer=setTimeout(flush,1200)}
+async function flush(){if(!dbDoc||writing||!dirty)return;writing=true;dirty=false;
+  try{await dbDoc.set({json:JSON.stringify(state),updated:state.updated});sync='cloud'}catch(e){sync='error';dirty=true}
+  writing=false;if(dirty){clearTimeout(wTimer);wTimer=setTimeout(flush,sync==='error'?15000:1200)}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
+async function initCloud(){
+  try{
+    if(!window.claude||!window.claude.use)return;
+    const user=await window.claude.use('user');const db=await window.claude.use('db');
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    const ref=db.doc('data/users/'+id+'/sternenmathe');
+    const snap=await ref.get();
+    dbDoc=ref;sync='cloud';
+    if(snap.exists){const d=snap.data();
+      if(d&&d.json&&(d.updated||0)>(state.updated||0)){state=norm(JSON.parse(d.json));try{localStorage.setItem(LSK,JSON.stringify(state))}catch(e){};if(!S)go(['home','topics','sky','parents'].includes(view)?view:'home')}
+      else if((state.updated||0)>(d.updated||0)){dirty=true;flush()}
+    }else if(state.updated){dirty=true;flush()}
+    if(view==='parents')go('parents');
+  }catch(e){sync='error'}
+}
+
+/* ================= Töne ================= */
+let AC=null;
+function tone(fs,dur=.12,type='sine',gain=.07){if(!state.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t0=AC.currentTime;fs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;const s=t0+i*dur;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(gain,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+dur*3);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+dur*3.2)})}catch(e){}}
+const sGood=()=>tone([784,1175],.11,'triangle');
+const sSoft=()=>tone([330],.16,'sine',.05);
+const sGoal=()=>tone([523,659,784,1047,1319],.1,'triangle');
+
+/* ================= Zeichnungen ================= */
+const pt=(S,deg,L)=>[r1(S[0]+L*Math.cos(deg*D2R)),r1(S[1]-L*Math.sin(deg*D2R))];
+function arcD(S,a0,a1,r){const p0=pt(S,a0,r),p1=pt(S,a1,r);const large=(a1-a0)>180?1:0;return `M${p0} A${r} ${r} 0 ${large} 0 ${p1}`}
+function angParts(o){
+  const S=o.S||[200,160],L=o.L||140,a0=o.a0||0,g=o.g,ar=o.ar||30;
+  const p1=pt(S,a0,L),p2=pt(S,a0+g,L);let arc='';
+  const hl=o.hl;const ac=hl==='arc'?'#c9372f':'#2a63c9',aw=hl==='arc'?5:3;
+  if(g>=360)arc=`<circle cx="${S[0]}" cy="${S[1]}" r="${ar}" fill="rgba(42,99,201,.12)" stroke="${ac}" stroke-width="${aw}"/>`;
+  else if(g===90&&o.sq!==false){const u=pt([0,0],a0,18),v=pt([0,0],a0+90,18);arc=`<path d="M${S[0]+u[0]},${S[1]+u[1]} l${v[0]},${v[1]} l${-u[0]},${-u[1]}" fill="rgba(42,99,201,.12)" stroke="${ac}" stroke-width="${aw}"/><circle cx="${r1(S[0]+(u[0]+v[0])/2)}" cy="${r1(S[1]+(u[1]+v[1])/2)}" r="2.2" fill="${ac}"/>`}
+  else if(g>0)arc=`<path d="${arcD(S,a0,a0+g,ar)} L${S}Z" fill="rgba(42,99,201,.12)" stroke="none"/><path d="${arcD(S,a0,a0+g,ar)}" fill="none" stroke="${ac}" stroke-width="${aw}"/>`;
+  const lp=pt(S,a0+(g>=360?45:g/2),ar+16);
+  const sp=pt(S,a0+(g>=360?225:g/2+180),18);
+  const lc=hl==='leg'?'#c9372f':'#18203f',lw=hl==='leg'?6:3.5;
+  return `${arc}<line x1="${S[0]}" y1="${S[1]}" x2="${p1[0]}" y2="${p1[1]}" stroke="${lc}" stroke-width="${lw}" stroke-linecap="round"/>
+  <line x1="${S[0]}" y1="${S[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="#18203f" stroke-width="3.5" stroke-linecap="round"/>
+  ${o.lab?`<text x="${lp[0]}" y="${lp[1]+7}" text-anchor="middle" font-size="22" font-style="italic" font-family="Times New Roman,serif" fill="#2a63c9">${o.lab}</text>`:''}
+  <circle cx="${S[0]}" cy="${S[1]}" r="${hl==='S'?8:4.5}" fill="${hl==='S'?'#c9372f':'#18203f'}"/>
+  ${o.noS?'':`<text x="${sp[0]}" y="${sp[1]+6}" text-anchor="middle" font-size="17" font-weight="800" fill="#18203f">S</text>`}`;
+}
+const angSVG=(o,vb='0 0 400 320')=>`<div class="stage"><svg viewBox="${vb}">${angParts(o)}</svg></div>`;
+function clockSVG(o){
+  const c=[110,110];let s=`<circle cx="110" cy="110" r="96" fill="#fff" stroke="#18203f" stroke-width="4"/>`;
+  for(let i=0;i<60;i++){const a=90-i*6,p=pt(c,a,90),q=pt(c,a,i%5?85:78);s+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#18203f" stroke-width="${i%5?1:3}"/>`}
+  for(let h=1;h<=12;h++){const p=pt(c,90-h*30,64);s+=`<text x="${p[0]}" y="${p[1]+7}" text-anchor="middle" font-size="19" font-weight="800" fill="#18203f">${h}</text>`}
+  if(o.arcK){const g=o.arcK*30;s+=g>=360?`<circle cx="110" cy="110" r="34" fill="none" stroke="#c9372f" stroke-width="4"/>`:`<path d="${arcD(c,90-g,90,34)}" fill="none" stroke="#c9372f" stroke-width="4"/>`}
+  if(o.ghost){s+=`<line x1="110" y1="110" x2="110" y2="30" stroke="#9aa3c4" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 6"/>`}
+  if(o.h!==undefined){const p=pt(c,90-o.h*30,50);s+=`<line x1="110" y1="110" x2="${p[0]}" y2="${p[1]}" stroke="#18203f" stroke-width="9" stroke-linecap="round"/>`}
+  if(o.m!==undefined){const p=pt(c,90-o.m*6,80);s+=`<line x1="110" y1="110" x2="${p[0]}" y2="${p[1]}" stroke="#2a63c9" stroke-width="5" stroke-linecap="round"/>`}
+  return `<div class="stage" style="max-width:320px;margin:auto"><svg viewBox="0 0 220 220">${s}<circle cx="110" cy="110" r="6" fill="#18203f"/></svg></div>`;
+}
+function shapeParts(kind,n,rows,cols){
+  const P=[];
+  if(kind==='kreis'){const c=[120,120];for(let i=0;i<n;i++){const a0=90-i*360/n,a1=90-(i+1)*360/n,p0=pt(c,a0,100),p1=pt(c,a1,100);P.push(`M120,120 L${p0} A100 100 0 ${360/n>180?1:0} 1 ${p1}Z`)}}
+  else if(kind==='rechteck'){const w=200/cols,h=150/rows;for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const x=20+k*w,y=45+r*h;P.push(`M${r1(x)},${r1(y)} h${r1(w)} v${r1(h)} h${r1(-w)}Z`)}}
+  else{const c=[120,122],off=n===4?45:90;const V=[...Array(n)].map((_,i)=>pt(c,off+i*360/n,106));for(let i=0;i<n;i++)P.push(`M120,122 L${V[i]} L${V[(i+1)%n]}Z`)}
+  return P;
+}
+function shapeSVG(parts,filled,interactive){return `<div class="stage" style="max-width:360px;margin:auto"><svg viewBox="0 0 240 240">${parts.map((d,i)=>`<path d="${d}" data-i="${i}" fill="${filled.includes(i)?'#ffc83d':'#ffffff'}" stroke="#18203f" stroke-width="2.5" stroke-linejoin="round" ${interactive?'style="cursor:pointer"':''}/>`).join('')}</svg></div>`}
+function lineSVG(o){
+  const {s,R,d}=o,x0=40,x1=560,y=62,N=R*d,st=(x1-x0)/N;let g=`<line x1="${x0-14}" y1="${y}" x2="${x1+22}" y2="${y}" stroke="#18203f" stroke-width="3"/><path d="M${x1+30},${y} l-12,-7 v14z" fill="#18203f"/>`;
+  for(let t=0;t<=N;t++){const x=r1(x0+t*st),big=t%d===0;g+=`<line x1="${x}" y1="${y-(big?16:9)}" x2="${x}" y2="${y+(big?16:9)}" stroke="#18203f" stroke-width="${big?3:2}"/>`;if(big)g+=`<text x="${x}" y="${y+42}" text-anchor="middle" font-size="22" font-weight="800" fill="#18203f">${s+t/d}</text>`}
+  if(o.arrow!==undefined){const x=r1(x0+o.arrow*st);g+=`<path d="M${x},${y-12} l-10,-16 h6 v-18 h8 v18 h6z" fill="#c9372f"/>`}
+  if(o.mark)g+=`<rect x="0" y="0" width="600" height="120" fill="transparent" data-hit="1"/><g id="mk"></g>`;
+  return `<div class="stage"><svg viewBox="0 0 600 120">${g}</svg></div>`;
+}
+/* Geodreieck (lokale Koordinaten: Nullpunkt in der Mitte der langen Kante) */
+function geoG(){
+  let s=`<g id="geo" data-h="move"><polygon points="-150,0 150,0 0,-150" fill="rgba(190,228,255,.55)" stroke="#2a63c9" stroke-width="1.5"/>`;
+  for(let x=-140;x<=140;x+=5)s+=`<line x1="${x}" y1="0" x2="${x}" y2="${x%50?-3:-7}" stroke="#2a63c9" stroke-width=".7"/>`;
+  for(let a=0;a<=180;a++){const c=Math.cos(a*D2R),n=-Math.sin(a*D2R),len=a%10?(a%5?4:6.5):9;
+    s+=`<line x1="${r1(100*c)}" y1="${r1(100*n)}" x2="${r1((100-len)*c)}" y2="${r1((100-len)*n)}" stroke="#18203f" stroke-width="${a%10?.5:.9}"/>`;
+    s+=`<line x1="${r1(76*c)}" y1="${r1(76*n)}" x2="${r1((76-len*.7)*c)}" y2="${r1((76-len*.7)*n)}" stroke="#a3361f" stroke-width="${a%10?.45:.8}"/>`;
+    if(a%10===0){const p=[r1(84*c),r1(84*n)],q=[r1(64*c),r1(64*n)];
+      s+=`<text x="${p[0]}" y="${p[1]}" transform="rotate(${90-a} ${p[0]} ${p[1]})" text-anchor="middle" dominant-baseline="middle" font-size="7.5" font-weight="800" fill="#18203f">${a}</text>`;
+      s+=`<text x="${q[0]}" y="${q[1]}" transform="rotate(${90-a} ${q[0]} ${q[1]})" text-anchor="middle" dominant-baseline="middle" font-size="5.6" font-weight="800" fill="#a3361f">${180-a}</text>`}}
+  s+=`<line x1="0" y1="0" x2="0" y2="-12" stroke="#c9372f" stroke-width="1.2"/><circle cx="0" cy="0" r="3" fill="none" stroke="#c9372f" stroke-width="1.5"/>`;
+  s+=`<g data-h="rot"><circle cx="0" cy="-125" r="15" fill="#2a63c9" opacity=".9"/><path d="M-7,-127 a8 8 0 1 1 3,7" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M-9,-133 l2,7 l6,-3" fill="none" stroke="#fff" stroke-width="2.2"/></g></g>`;
+  return s;
+}
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:0,y:0}}
+function geoCtl(svg,S,legs,tools){
+  const g=svg.querySelector('#geo');const st={x:200,y:300,r:0};let mode=null,off=null,zoom=1;
+  const apply=()=>g.setAttribute('transform',`translate(${r1(st.x)} ${r1(st.y)}) rotate(${r1(-st.r)})`);
+  apply();
+  const snapRot=()=>{for(const l of legs){let d=((st.r-l)%180+180)%180;if(d>90)d-=180;if(Math.abs(d)<1.6){st.r-=d}}};
+  svg.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-h]');if(!h||!g.contains(h))return;e.preventDefault();mode=h.dataset.h;const p=svgPt(svg,e);off={x:p.x-st.x,y:p.y-st.y};try{svg.setPointerCapture(e.pointerId)}catch(_){}});
+  svg.addEventListener('pointermove',e=>{if(!mode||mode==='leg')return;const p=svgPt(svg,e);
+    if(mode==='move'){st.x=p.x-off.x;st.y=p.y-off.y;if(Math.hypot(st.x-S[0],st.y-S[1])<7){st.x=S[0];st.y=S[1]}}
+    else if(mode==='rot'){const phi=Math.atan2(-(p.y-st.y),p.x-st.x)/D2R;st.r=phi-90;snapRot()}
+    apply()});
+  const end=()=>{mode=null};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+  const setZoom=()=>{const w=400/zoom,h=320/zoom;let x=S[0]-w/2,y=S[1]-h/2;x=Math.max(0,Math.min(400-w,x));y=Math.max(0,Math.min(320-h,y));svg.setAttribute('viewBox',`${r1(x)} ${r1(y)} ${r1(w)} ${r1(h)}`)};
+  tools.innerHTML=`<button data-g="l">↺ 1°</button><button data-g="r">↻ 1°</button><button data-g="s">An S legen</button><button data-g="z">Lupe</button><button data-g="x">Zurück</button>`;
+  tools.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.g;
+    if(k==='l')st.r+=1;if(k==='r')st.r-=1;if(k==='s'){st.x=S[0];st.y=S[1]}
+    if(k==='z'){zoom=zoom===1?1.7:zoom===1.7?2.5:1;b.textContent=zoom===1?'Lupe':'Lupe '+zoom+'×';setZoom()}
+    if(k==='x'){st.x=200;st.y=300;st.r=0;zoom=1;setZoom();tools.querySelector('[data-g=z]').textContent='Lupe'}
+    apply()};
+  return st;
+}
+
+/* ================= Prüf-Helfer ================= */
+function q(v){if(!v)return null;if(v.n===undefined)return null;const w=v.w||0;if(v.d===undefined||v.d===null)return {p:w,q:1};return {p:w*v.d+v.n,q:v.d}}
+const eqQ=(a,p,qq)=>a&&a.p*qq===p*a.q;
+function chkEq(p,qq,red){return v=>{const a=q(v);if(!a)return {ok:false};const ok=eqQ(a,p,qq);let note='';if(ok&&red&&(v.w||gcd(v.n,v.d)!==1||v.n!==p/gcd(p,qq)))note='';return {ok,note}}}
+function chkExact(N,D,msg){return v=>{const a=q(v);if(!a)return {ok:false};if(!v.w&&v.n===N&&v.d===D)return {ok:true};if(eqQ(a,N,D))return {ok:false,form:true,msg};return {ok:false}}}
+function chkMixed(p,qq){return v=>{const a=q(v);if(!a)return {ok:false};if(!eqQ(a,p,qq))return {ok:false};if(v.d!==undefined&&v.d!==null&&v.n>=v.d)return {ok:false,form:true,msg:'Der Wert stimmt! Schreibe es aber als gemischte Zahl: erst die Ganzen, dann ein echter Bruch.'};return {ok:true}}}
+function chkImproper(p,qq){return v=>{const a=q(v);if(!a)return {ok:false};if(!eqQ(a,p,qq))return {ok:false};if(v.w)return {ok:false,form:true,msg:'Der Wert stimmt! Schreibe es aber als Bruch ohne Ganze.'};return {ok:true}}}
+const chkNum=(x,tol=0)=>v=>({ok:v&&v.v!==undefined&&Math.abs(v.v-x)<=tol});
+function ch(o){const opts=o.shuffle===false?o.opts:shuffle(o.opts);return Object.assign({kind:'choice',opts,ans:o.ans,check:v=>({ok:v===o.ans})},o,{opts})}
+
+/* ================= Aufgaben-Generatoren ================= */
+const ARTK=['spitz','recht','stumpf','gestreckt','überstumpf','voll'];
+const ARTN={spitz:'spitzer Winkel',recht:'rechter Winkel',stumpf:'stumpfer Winkel',gestreckt:'gestreckter Winkel','überstumpf':'überstumpfer Winkel',voll:'Vollwinkel'};
+const ARTR={spitz:'zwischen 0° und 90°',recht:'genau 90°',stumpf:'zwischen 90° und 180°',gestreckt:'genau 180°','überstumpf':'zwischen 180° und 360°',voll:'genau 360°'};
+const art=g=>g<90?'spitz':g===90?'recht':g<180?'stumpf':g===180?'gestreckt':g<360?'überstumpf':'voll';
+function artTask(g,qq,vis){const a=art(g);return ch({q:qq,vis,opts:ARTK.map(k=>ARTN[k]),ans:ARTN[a],shuffle:false,hint:'Vergleiche mit 90°, 180° und 360°. Genau 90° und genau 180° haben eigene Namen.',
+  steps:[`Der Winkel ist ${g}° groß.`,`Ein ${ARTN[a]} ist ${ARTR[a]}.`,`Also: ${ARTN[a]}.`],meta:{g}})}
+const GR=[['α','Alpha'],['β','Beta'],['γ','Gamma'],['δ','Delta'],['ε','Epsilon']];
+function fracBase(maxD){let b,a;do{b=ri(2,maxD);a=ri(1,b-1)}while(gcd(a,b)!==1);return [a,b]}
+const UNITS=[{b:'m',s:'cm',f:100,ds:[2,4,5,10,20,25]},{b:'kg',s:'g',f:1000,ds:[2,4,5,8,10]},{b:'min',s:'s',f:60,ds:[2,3,4,5,6,10,12]},{b:'h',s:'min',f:60,ds:[2,3,4,5,6,10,12]},{b:'d',s:'h',f:24,ds:[2,3,4,6,8,12]},{b:'Jahr',s:'Monate',f:12,ds:[2,3,4,6]}];
+const cmpS=(a,b)=>a<b?'<':a>b?'>':'=';
+function cmpTask(qq,ans,steps,hint,meta){return ch({q:qq,opts:['<','=','>'],ans,shuffle:false,cls:'cmp',hint,steps,meta,show:o=>o==='<'?'&lt;':o==='>'?'&gt;':'='})}
+
+const T={
+w1:{name:'Winkel-Begriffe',area:'Winkel',subs:[
+ {id:'w1.teile',lv:[1,2,3],w:1,make(L){const hl=pick(['S','leg','arc']),g=ri(40,140),a0=L>1?ri(0,300):ri(0,25);const ans={S:'Scheitelpunkt',leg:'Schenkel',arc:'Winkel (Bogen)'}[hl];
+   return ch({q:'Wie heißt das <b style="color:#c9372f">rot</b> markierte Teil?',vis:angSVG({a0,g,hl,lab:'α',noS:hl==='S'}),opts:['Scheitelpunkt','Schenkel','Winkel (Bogen)'],ans,
+   hint:'Ein Winkel hat einen Punkt, zwei Linien und einen Bogen. Welches Teil ist rot?',steps:['Der Punkt, an dem beide Linien beginnen, ist der Scheitelpunkt S.','Die zwei Linien heißen Schenkel.','Der Bogen zeigt den Winkel, z. B. α.',`Rot ist: ${ans}.`],meta:{hl}})}},
+ {id:'w1.griech',lv:[1,2,3],w:1,make(L){const i=ri(0,4);if(Math.random()<.5)return ch({q:`Wie heißt dieser Buchstabe? <span class="big">${GR[i][0]}</span>`,opts:GR.map(g=>g[1]),ans:GR[i][1],shuffle:false,hint:'Die Reihenfolge ist: α, β, γ, δ, ε – wie a, b, c, d, e.',steps:['α Alpha, β Beta, γ Gamma, δ Delta, ε Epsilon.',`${GR[i][0]} heißt ${GR[i][1]}.`]});
+   return ch({q:`Welcher Buchstabe ist <b>${GR[i][1]}</b>?`,opts:GR.map(g=>g[0]),ans:GR[i][0],cls:'gr',hint:'Alpha ist wie a, Beta wie b, Gamma wie c, Delta wie d, Epsilon wie e.',steps:['α Alpha, β Beta, γ Gamma, δ Delta, ε Epsilon.',`${GR[i][1]} schreibt man ${GR[i][0]}.`]})}},
+ {id:'w1.ecke',lv:[2,3],w:1,make(L){const four=L===3&&Math.random()<.6;const P=four?['A','B','C','D']:['A','B','C'];const V=four?[[60,250],[330,250],[300,80],[90,60]]:[[50,260],[350,260],[170,50]];
+   const i=ri(0,P.length-1);const pts=V.map(v=>v.join(',')).join(' ');
+   let s=`<polygon points="${pts}" fill="#f4f1ea" stroke="#18203f" stroke-width="3"/>`;V.forEach((v,k)=>{const c=V.reduce((a,b)=>[a[0]+b[0]/V.length,a[1]+b[1]/V.length],[0,0]);const dx=v[0]-c[0],dy=v[1]-c[1],l=Math.hypot(dx,dy);s+=`<text x="${r1(v[0]+dx/l*22)}" y="${r1(v[1]+dy/l*22+7)}" text-anchor="middle" font-size="20" font-weight="800" fill="#18203f">${P[k]}</text>`;if(k===i)s+=`<circle cx="${v[0]}" cy="${v[1]}" r="26" fill="none" stroke="#c9372f" stroke-width="4"/>`});
+   return ch({q:`Der Winkel bei Punkt <b>${P[i]}</b> bekommt welchen Buchstaben?`,vis:`<div class="stage"><svg viewBox="0 0 400 320">${s}</svg></div>`,opts:GR.slice(0,P.length).map(g=>g[0]),ans:GR[i][0],cls:'gr',shuffle:false,
+   hint:'Bei A steht α, bei B steht β – immer der Reihe nach.',steps:['Die Winkel bekommen die Buchstaben der Reihe nach.',P.map((p,k)=>`bei ${p}: ${GR[k][0]}`).join(', ')+'.',`Bei ${P[i]} steht also ${GR[i][0]} (${GR[i][1]}).`]})}},
+ {id:'w1.wissen',lv:[2,3],w:1,make(){const Q=[['Wie viele Schenkel hat ein Winkel?','2',['1','2','3'],'Zwei Linien gehen von S aus.'],['Wo beginnen die beiden Schenkel?','im Scheitelpunkt',['im Scheitelpunkt','am Bogen','in der Mitte'],'Der Punkt S ist der Anfang beider Schenkel.'],['Welcher Buchstabe kommt nach β?','γ',['α','γ','δ'],'α, β, γ, δ, ε'],['Welcher Buchstabe kommt vor ε?','δ',['γ','δ','β'],'α, β, γ, δ, ε'],['Mit welchem Buchstaben bezeichnet man meist den Scheitelpunkt?','S',['S','α','W'],'S wie Scheitel.'],['Welcher Buchstabe kommt nach γ?','δ',['β','δ','ε'],'α, β, γ, δ, ε']];const [qq,a,o,s]=pick(Q);
+   return ch({q:qq,opts:o,ans:a,hint:s,steps:[s,`Richtig ist: ${a}.`]})}}
+]},
+w2:{name:'Winkelarten',area:'Winkel',subs:[
+ {id:'w2.grad',lv:[1,2,3],w:3,make(L){let g;if(L===1){const k=pick(ARTK);g=k==='spitz'?ri(1,17)*5:k==='recht'?90:k==='stumpf'?ri(19,35)*5:k==='gestreckt'?180:k==='überstumpf'?ri(37,71)*5:360}
+   else g=pick([ri(80,89),90,ri(91,99),ri(170,179),180,ri(181,190),ri(340,359),360,ri(1,89),ri(91,179),ri(181,359),90,180]);
+   return artTask(g,`Ein Winkel ist <b>${g}°</b> groß. Welche Winkelart ist das?`)}},
+ {id:'w2.bild',lv:[1,2,3],w:1.2,make(L){const k=pick(ARTK);let g=k==='spitz'?ri(20,75):k==='recht'?90:k==='stumpf'?ri(105,165):k==='gestreckt'?180:k==='überstumpf'?ri(200,330):360;const a0=L===1?0:ri(0,359);
+   return artTask(g,'Welche Winkelart ist der Winkel α?',angSVG({a0,g,lab:'α'}))}},
+ {id:'w2.uhr',lv:[2,3],w:1.2,make(L){if(Math.random()<.55){const k=ri(1,12),g=k*30;const t=artTask(g,`Der Minutenzeiger dreht sich von der 12 bis zur ${k}. Welche Winkelart überstreicht er?`,clockSVG({arcK:k,ghost:true,m:k*5}));
+     t.steps=[`Von einer Zahl zur nächsten sind es 30°.`,`${k} · 30° = ${g}°.`].concat(t.steps.slice(1));t.hint='Zwischen zwei Zahlen auf der Uhr sind 30°. Ganz herum sind 360°.';return t}
+   const h=ri(1,6),g=h*30;return {kind:'pad',mode:'num',unit:'°',q:`Es ist ${h} Uhr. Wie groß ist der kleinere Winkel zwischen den Zeigern?`,vis:clockSVG({h,m:0}),check:chkNum(g),ans:`${g}°`,hint:'Von einer Zahl zur nächsten sind es 30°. Zähle die Abstände.',steps:[`Der Minutenzeiger zeigt auf die 12, der Stundenzeiger auf die ${h}.`,`Dazwischen liegen ${h} Abstände.`,`${h} · 30° = ${g}°. Das ist ein ${ARTN[art(g)]}.`],meta:{g}}}}
+]},
+w3:{name:'Winkel messen',area:'Winkel',subs:[
+ {id:'w3.mess',lv:[1,2,3],w:1.5,make(L){const g=L===1?ri(15,170):ri(10,175),a0=L===1?0:ri(0,359);return measureTask(g,a0)}},
+ {id:'w3.ueber',lv:[2,3],w:3,make(){return measureTask(ri(190,350),ri(0,359))}}
+]},
+w4:{name:'Winkel zeichnen',area:'Winkel',subs:[
+ {id:'w4.zeich',lv:[1,2,3],w:1.5,make(L){return drawTask(L===1?ri(3,34)*5:ri(10,175),L===1?0:ri(0,11)*30)}},
+ {id:'w4.ueber',lv:[2,3],w:2,make(){return drawTask(ri(19,35)*10-ri(0,1)*5,ri(0,11)*30)}},
+ {id:'w4.rechnen',lv:[2,3],w:1,make(){const g=ri(37,71)*5;const v=ri(0,2);
+   if(v===0)return {kind:'pad',mode:'num',unit:'°',q:`Du willst α = ${g}° zeichnen. ${g}° = 180° + ${BOX}°`,check:chkNum(g-180),ans:`${g-180}°`,hint:'Rechne: Winkel minus 180°.',steps:[`Ein gestreckter Winkel hat 180°.`,`${g}° − 180° = ${g-180}°.`,`Also: ${g}° = 180° + ${g-180}°.`],meta:{g}};
+   if(v===1)return {kind:'pad',mode:'num',unit:'°',q:`Du willst α = ${g}° zeichnen. Wie groß ist der Winkel auf der anderen Seite? 360° − ${g}° = ${BOX}°`,check:chkNum(360-g),ans:`${360-g}°`,hint:'Ein Vollwinkel hat 360°. Ziehe ab.',steps:[`Ganz herum sind es 360°.`,`360° − ${g}° = ${360-g}°.`,`Du kannst also ${360-g}° auf der anderen Seite zeichnen.`],meta:{g}};
+   const s=360-g;return {kind:'pad',mode:'num',unit:'°',q:`Der kleine Winkel auf der anderen Seite ist ${s}°. Wie groß ist der überstumpfe Winkel?`,check:chkNum(g),ans:`${g}°`,hint:'Beide Winkel zusammen sind 360°.',steps:[`Beide Winkel zusammen ergeben 360°.`,`360° − ${s}° = ${g}°.`],meta:{g}}}}
+]},
+b1:{name:'Bruchteile färben',area:'Brüche',subs:[
+ {id:'b1.lesen',lv:[1,2,3],w:1,make(L){const sh=shapePick(L);const n=sh.P.length;let k=ri(1,n-1);if(L===3){const ds=[2,3,4,6].filter(x=>n%x===0&&x<n);if(ds.length){const d0=pick(ds);k=(n/d0)*ri(1,d0-1)}}
+   const fill=shuffle([...Array(n).keys()]).slice(0,k);const g=gcd(k,n);
+   return {kind:'pad',mode:'frac',q:'Welcher Bruchteil ist gelb gefärbt?',vis:shapeSVG(sh.P,fill),check:chkEq(k,n),ans:F(k,n)+(g>1?' = '+F(k/g,n/g):''),hint:'Zähle alle Teile (Nenner) und die gelben Teile (Zähler).',
+   steps:[`Das Ganze hat ${n} gleich große Teile. Das ist der Nenner.`,`${k} Teile sind gelb. Das ist der Zähler.`,`Also: ${F(k,n)}.`+(g>1?` Gekürzt: ${F(k/g,n/g)}. Beides ist richtig.`:'')],meta:{k,n}}}},
+ {id:'b1.faerben',lv:[1,2,3],w:1.5,make(L){const sh=shapePick(L);const n=sh.P.length;let z,d;
+   if(L===1){d=n;z=ri(1,n-1)}else{const ds=[2,3,4,5,6].filter(x=>n%x===0&&x<n);if(L===3&&ds.length){d=pick(ds);[z]=[ri(1,d-1)]}else{d=n;z=ri(1,n-1);const g=gcd(z,n);if(L===2&&g>1&&Math.random()<.5){z/=g;d/=g}}}
+   const m=n/d,need=z*m;return {kind:'color',parts:sh.P,q:`Färbe ${F(z,d)} der Figur. Tippe auf die Teile.`,check:c=>({ok:c*d===z*n}),ans:`${need} von ${n} Teilen`,hint:m>1?`Die Figur hat ${n} Teile, aber der Nenner ist ${d}. Wie viele Teile sind ein ${d}-tel?`:'Der Nenner sagt, wie viele Teile es gibt. Der Zähler sagt, wie viele du färbst.',
+   steps:m>1?[`Die Figur hat ${n} Teile. Der Nenner ist ${d}.`,`${n} : ${d} = ${m}. Ein Teil vom Bruch sind ${m} Felder.`,`${z} · ${m} = ${need}. Färbe ${need} Teile.`]:[`Die Figur hat ${n} Teile – genau wie der Nenner.`,`Der Zähler ist ${z}. Färbe ${z} Teile.`],meta:{z,d,n}}}}
+]},
+b2:{name:'Bruchteile berechnen',area:'Brüche',subs:[
+ {id:'b2.ber',lv:[1,2,3],w:3,make(L){let z,n,N,qq,unit='';
+   if(L===1){n=ri(2,10);z=1;N=n*ri(2,10);qq=`Berechne: ${F(z,n)} von ${N}`}
+   else if(L===2){[z,n]=fracBase(10);if(z===1)z=Math.min(n-1,2);N=n*ri(2,15);unit=pick(['','€','m','kg','g']);qq=`Berechne: ${F(z,n)} von ${N}${unit?' '+unit:''}`}
+   else{[z,n]=fracBase(12);if(z===1&&n>2)z=n-1;N=n*ri(3,20);const tp=pick([['In der Klasse 6b sind {N} Kinder. {F} davon fahren mit dem Rad zur Schule. Wie viele Kinder sind das?','Kinder'],['Lea hat {N} €. Sie gibt {F} davon für Geschenke aus. Wie viel Euro sind das?','€'],['Auf dem Weihnachtsmarkt gibt es {N} Stände. {F} davon verkaufen Essen. Wie viele Stände sind das?','Stände'],['Ein Geschenkband ist {N} cm lang. {F} davon werden gebraucht. Wie viele Zentimeter sind das?','cm'],['In einer Dose sind {N} Plätzchen. {F} davon sind Sterne. Wie viele Sterne sind das?','Sterne']]);
+     if(tp[1]==='Kinder'){n=pick([2,3,4,7]);z=ri(1,n-1);N=n*ri(5,8)}qq=tp[0].replace('{N}',N).replace('{F}',F(z,n));unit=tp[1]}
+   const r=N/n*z;return {kind:'pad',mode:'num',unit,q:qq,check:chkNum(r),ans:`${r}${unit?' '+unit:''}`,hint:`Erst durch den Nenner teilen: ${N} : ${n}. Dann mal den Zähler.`,
+   steps:[`Erst durch den Nenner teilen: ${N} : ${n} = ${N/n}. Das ist ${F(1,n)}.`].concat(z>1?[`Dann mal den Zähler: ${N/n} · ${z} = ${r}.`]:[]).concat([`${F(z,n)} von ${N} sind ${r}${unit?' '+unit:''}.`]),meta:{z,n,N,r}}}}
+]},
+b3:{name:'Größen umrechnen',area:'Brüche',subs:[
+ {id:'b3.umr',lv:[1,2,3],w:1.5,make(L){const u=pick(UNITS),d=pick(u.ds);let z=1,w=0;if(L>=2){do{z=ri(1,d-1)}while(gcd(z,d)!==1);}if(L===3)w=ri(1,3);
+   const part=u.f/d*z,tot=w*u.f+part;
+   return {kind:'pad',mode:'num',unit:u.s,q:`Rechne um: ${M(w,z,d)} ${u.b} = ${BOX} ${u.s}`,check:chkNum(tot),ans:`${tot} ${u.s}`,hint:`1 ${u.b} = ${u.f} ${u.s}. Teile durch den Nenner, dann mal den Zähler.`,
+   steps:[`1 ${u.b} = ${u.f} ${u.s}.`,`${u.f} : ${d} = ${u.f/d}.`].concat(z>1?[`${u.f/d} · ${z} = ${part}.`]:[]).concat(w?[`${w} ${u.b} = ${w*u.f} ${u.s}.`,`${w*u.f} + ${part} = ${tot}.`]:[]).concat([`Also: ${M(w,z,d)} ${u.b} = ${tot} ${u.s}.`]),meta:{w,z,d,f:u.f,tot}}}},
+ {id:'b3.rueck',lv:[3],w:1,make(){const u=pick(UNITS),d=pick(u.ds);let z;do{z=ri(1,d-1)}while(gcd(z,d)!==1);const w=Math.random()<.35?ri(1,2):0;const small=w*u.f+u.f/d*z;const g=gcd(small,u.f);
+   return {kind:'pad',mode:'mixed',unit:u.b,q:`Schreibe als Bruch oder gemischte Zahl: ${small} ${u.s} = ${BOX} ${u.b}`,check:chkEq(small,u.f),ans:`${M(w,z,d)} ${u.b}`,hint:`1 ${u.b} = ${u.f} ${u.s}. Schreibe erst ${F(small,u.f)} und kürze dann.`,
+   steps:[`1 ${u.b} = ${u.f} ${u.s}.`,`${small} ${u.s} sind ${F(small,u.f)} ${u.b}.`,`Kürzen durch ${g}: ${F(small/g,u.f/g)} ${u.b}.`].concat(w?[`Als gemischte Zahl: ${M(w,z,d)} ${u.b}.`]:[]),meta:{small,f:u.f}}}}
+]},
+b4:{name:'Brüche vergleichen',area:'Brüche',subs:[
+ {id:'b4.nenner',lv:[1,2,3],w:3,make(L){const d=ri(3,12);let a,b;const mx=L===1?d-1:2*d;a=ri(1,mx);b=Math.random()<.12?a:ri(1,mx);if(b===a&&Math.random()<.5)b=a===mx?a-1:a+1;const s=cmpS(a,b);
+   return cmpTask(`Setze das richtige Zeichen ein: ${F(a,d)} ${BOX} ${F(b,d)}`,s,[`Beide Brüche haben den Nenner ${d}. Die Teile sind gleich groß.`,a===b?`Beide haben ${a} Teile. Sie sind gleich groß.`:`Vergleiche die Zähler: ${a} ${s==='<'?'&lt;':'&gt;'} ${b}.`,`Also: ${F(a,d)} ${s==='<'?'&lt;':s==='>'?'&gt;':'='} ${F(b,d)}.`],'Gleicher Nenner: Schau nur auf die Zähler. Mehr Teile ist mehr.',{a,b,d})}},
+ {id:'b4.zaehler',lv:[2,3],w:1.5,make(L){const z=ri(1,L===3?9:5);let d1=ri(z+1,z+9),d2=ri(z+1,z+9);if(L===3&&Math.random()<.4){d1=ri(1,Math.max(1,z));d2=ri(1,z+6)}if(Math.random()<.1)d2=d1;
+   const s=cmpS(z*d2,z*d1);const ls=s==='<'?'&lt;':s==='>'?'&gt;':'=';
+   return cmpTask(`Setze das richtige Zeichen ein: ${F(z,d1)} ${BOX} ${F(z,d2)}`,s,[`Beide Brüche haben den Zähler ${z}. Es sind gleich viele Teile.`,d1===d2?'Auch die Nenner sind gleich. Die Brüche sind gleich.':`Je größer der Nenner, desto kleiner die Teile. ${d1} ${d1<d2?'&lt;':'&gt;'} ${d2}, also sind die Teile von ${F(z,d1)} ${d1<d2?'größer':'kleiner'}.`,`Also: ${F(z,d1)} ${ls} ${F(z,d2)}.`],'Gleicher Zähler: Der Bruch mit dem kleineren Nenner hat größere Teile.',{z,d1,d2})}},
+ {id:'b4.gemischt',lv:[3],w:1,make(){const d=ri(3,10),w1=ri(1,4),w2=Math.random()<.6?w1:ri(1,4),a=ri(1,d-1),b=ri(1,d-1);const v1=w1*d+a,v2=w2*d+b,s=cmpS(v1,v2),ls=s==='<'?'&lt;':s==='>'?'&gt;':'=';
+   return cmpTask(`Setze das richtige Zeichen ein: ${M(w1,a,d)} ${BOX} ${M(w2,b,d)}`,s,[w1!==w2?`Vergleiche zuerst die Ganzen: ${w1} ${w1<w2?'&lt;':'&gt;'} ${w2}.`:`Die Ganzen sind gleich (${w1}). Vergleiche die Brüche.`].concat(w1===w2?[`Gleicher Nenner: ${a} ${a<b?'&lt;':a>b?'&gt;':'='} ${b}.`]:[]).concat([`Also: ${M(w1,a,d)} ${ls} ${M(w2,b,d)}.`]),'Schau zuerst auf die Ganzen. Sind sie gleich, vergleiche die Brüche.',{v1,v2})}},
+ {id:'b4.ordnen',lv:[3],w:1,make(){let items;const sameD=Math.random()<.5;
+   if(sameD){const d=ri(5,12);items=shuffle([...Array(d+3).keys()].slice(1)).slice(0,4).map(a=>({n:a,d,v:a/d}))}else{const z=ri(1,5);items=shuffle([...Array(10).keys()].map(x=>x+z+1)).slice(0,4).map(d=>({n:z,d,v:z/d}))}
+   const sorted=items.slice().sort((x,y)=>x.v-y.v);return {kind:'order',items,q:'Ordne vom <b>kleinsten</b> zum <b>größten</b> Bruch. Tippe die Brüche der Reihe nach an.',check:v=>({ok:v.length===4&&v.every((k,i)=>i===0||items[v[i-1]].v<items[k].v)}),ans:sorted.map(x=>F(x.n,x.d)).join(' &lt; '),
+   hint:sameD?'Gleicher Nenner: Der kleinste Zähler ist der kleinste Bruch.':'Gleicher Zähler: Der größte Nenner ist der kleinste Bruch.',steps:[sameD?'Alle Brüche haben den gleichen Nenner. Ordne nach dem Zähler.':'Alle Brüche haben den gleichen Zähler. Großer Nenner bedeutet kleine Teile.',sorted.map(x=>F(x.n,x.d)).join(' &lt; ')],meta:{items}}}}
+]},
+b5:{name:'Gemischte Zahlen',area:'Brüche',subs:[
+ {id:'b5.zuGem',lv:[1,2,3],w:1.5,make(L){const d=L===1?ri(2,5):ri(2,L===2?10:12),w=L===1?ri(1,2):ri(1,L===2?5:9);const r=L===3&&Math.random()<.15?0:ri(1,d-1);const z=w*d+r;
+   return {kind:'pad',mode:'mixed',q:`Schreibe ${F(z,d)} als gemischte Zahl.`,check:chkMixed(z,d),ans:r?M(w,r,d):String(w),hint:`Wie oft passt ${d} in ${z}? Der Rest kommt in den Zähler.`,
+   steps:[`${z} : ${d} = ${w} Rest ${r}.`,`Das sind ${w} Ganze`+(r?` und ${F(r,d)}.`:'.'),`Also: ${F(z,d)} = ${r?M(w,r,d):w}.`],meta:{z,d}}}},
+ {id:'b5.zuBruch',lv:[1,2,3],w:1.5,make(L){const d=L===1?ri(2,5):ri(2,L===2?10:12),w=L===1?ri(1,2):ri(1,L===2?5:9),r=ri(1,d-1),z=w*d+r;
+   return {kind:'pad',mode:'frac',q:`Schreibe ${M(w,r,d)} als unechten Bruch.`,check:chkImproper(z,d),ans:F(z,d),hint:`Rechne Ganze mal Nenner, dann plus Zähler: ${w} · ${d} + ${r}.`,
+   steps:[`${w} Ganze sind ${w} · ${d} = ${w*d} ${d}-tel: ${F(w*d,d)}.`,`${F(w*d,d)} + ${F(r,d)} = ${F(z,d)}.`,`Kurz: ${w} · ${d} + ${r} = ${z}. Der Nenner bleibt ${d}.`],meta:{z,d}}}}
+]},
+b6:{name:'Erweitern & Kürzen',area:'Brüche',subs:[
+ {id:'b6.erw',lv:[1,2,3],w:2,make(L){const [a,b]=fracBase(L===1?6:10),k=L===1?ri(2,3):ri(2,L===2?6:9);
+   return {kind:'pad',mode:'frac',q:`Erweitere ${F(a,b)} mit ${k}.`,check:chkExact(a*k,b*k,`Der Wert stimmt. Aber erweitere genau mit ${k}.`),ans:F(a*k,b*k),hint:`Rechne Zähler und Nenner mal ${k}.`,
+   steps:[`Erweitern: Zähler und Nenner mal ${k}.`,`${a} · ${k} = ${a*k}`,`${b} · ${k} = ${b*k}`,`Also: ${F(a,b)} = ${F(a*k,b*k)}.`],meta:{a,b,k}}}},
+ {id:'b6.kuerz',lv:[1,2,3],w:2,make(L){const [a,b]=fracBase(L===1?6:9),k=L===1?ri(2,3):ri(2,L===2?6:9),m=L===1?1:ri(1,2),A=a*m*k,B=b*m*k;
+   return {kind:'pad',mode:'frac',q:`Kürze ${F(A,B)} mit ${k}.`,check:chkExact(A/k,B/k,`Der Wert stimmt. Aber kürze genau mit ${k}.`),ans:F(A/k,B/k),hint:`Teile Zähler und Nenner durch ${k}.`,
+   steps:[`Kürzen: Zähler und Nenner durch ${k}.`,`${A} : ${k} = ${A/k}`,`${B} : ${k} = ${B/k}`,`Also: ${F(A,B)} = ${F(A/k,B/k)}.`],meta:{A,B,k}}}},
+ {id:'b6.voll',lv:[2,3],w:2,make(L){const [a,b]=fracBase(L===2?6:10),g=ri(2,L===2?6:12),A=a*g,B=b*g;
+   return {kind:'pad',mode:'frac',q:`Kürze ${F(A,B)} vollständig.`,check:v=>{const r=chkExact(a,b,'Der Wert stimmt. Aber du kannst noch weiter kürzen!')(v);return r},ans:F(a,b),hint:`Suche eine Zahl, die in ${A} und in ${B} passt. Kürze so lange, bis es nicht mehr geht.`,
+   steps:[`Die größte Zahl, die in ${A} und ${B} passt, ist ${g}.`,`${A} : ${g} = ${a}`,`${B} : ${g} = ${b}`,`${F(a,b)} kann man nicht weiter kürzen. Du darfst auch in mehreren Schritten kürzen.`],meta:{a,b,g}}}},
+ {id:'b6.luecke',lv:[2,3],w:2,make(L){const [a,b]=fracBase(9),k=ri(2,L===2?6:10),v=ri(0,2);
+   if(v===0)return {kind:'pad',mode:'num',q:`Fülle die Lücke: ${F(a,b)} = ${F(BOX,b*k)}`,check:chkNum(a*k),ans:String(a*k),hint:`Mit welcher Zahl wurde der Nenner ${b} multipliziert?`,steps:[`${b} · ${k} = ${b*k}. Es wurde mit ${k} erweitert.`,`Zähler auch mal ${k}: ${a} · ${k} = ${a*k}.`,`${F(a,b)} = ${F(a*k,b*k)}.`],meta:{a,b,k}};
+   if(v===1)return {kind:'pad',mode:'num',q:`Fülle die Lücke: ${F(a,b)} = ${F(a*k,BOX)}`,check:chkNum(b*k),ans:String(b*k),hint:`Mit welcher Zahl wurde der Zähler ${a} multipliziert?`,steps:[`${a} · ${k} = ${a*k}. Es wurde mit ${k} erweitert.`,`Nenner auch mal ${k}: ${b} · ${k} = ${b*k}.`,`${F(a,b)} = ${F(a*k,b*k)}.`],meta:{a,b,k}};
+   return {kind:'pad',mode:'num',q:`Fülle die Lücke: ${F(a*k,b*k)} = ${F(BOX,b)}`,check:chkNum(a),ans:String(a),hint:`Durch welche Zahl wurde der Nenner ${b*k} geteilt?`,steps:[`${b*k} : ${k} = ${b}. Es wurde mit ${k} gekürzt.`,`Zähler auch durch ${k}: ${a*k} : ${k} = ${a}.`,`${F(a*k,b*k)} = ${F(a,b)}.`],meta:{a,b,k}}}},
+ {id:'b6.zahl',lv:[2,3],w:1.5,make(L){const [a,b]=fracBase(9),k=ri(2,L===2?6:10);const e=Math.random()<.5;
+   return {kind:'pad',mode:'num',q:e?`${F(a,b)} = ${F(a*k,b*k)}. Mit welcher Zahl wurde <b>erweitert</b>?`:`${F(a*k,b*k)} = ${F(a,b)}. Mit welcher Zahl wurde <b>gekürzt</b>?`,check:chkNum(k),ans:String(k),hint:e?`Rechne ${b*k} : ${b}.`:`Rechne ${b*k} : ${b}.`,
+   steps:[`${b*k} : ${b} = ${k}.`,`${a*k} : ${a} = ${k}.`,`Die ${e?'Erweiterungszahl':'Kürzungszahl'} ist ${k}.`],meta:{a,b,k}}}}
+]},
+b7:{name:'Zahlenstrahl',area:'Brüche',subs:[
+ {id:'b7.lesen',lv:[1,2,3],w:2.5,make(L){const o=lineOpts(L),{s,d,t}=o,p=s*d+t,w=Math.floor(p/d),r=p%d;
+   return {kind:'pad',mode:'mixed',q:'Welche Zahl zeigt der rote Pfeil? Du kannst einen Bruch oder eine gemischte Zahl eingeben.',vis:lineSVG({...o,arrow:t}),check:chkEq(p,d),ans:(w&&r?M(w,r,d)+' = ':'')+F(p,d),hint:`Zähle die Abschnitte zwischen zwei ganzen Zahlen. Das ist der Nenner.`,
+   steps:[`Zwischen zwei ganzen Zahlen sind ${d} gleiche Abschnitte. Ein Abschnitt ist ${F(1,d)}.`,w?`Der Pfeil steht ${r} Abschnitte nach der ${w}.`:`Der Pfeil steht ${r} Abschnitte nach der 0.`,`Also: ${w?M(w,r,d)+' = '+F(p,d):F(p,d)}.`],meta:{p,d}}}},
+ {id:'b7.mark',lv:[1,2,3],w:2.5,make(L){const o=lineOpts(L),{s,d,t}=o,p=s*d+t,w=Math.floor(p/d),r=p%d;let shown;const g=gcd(r,d);
+   if(L===1)shown=g>1&&Math.random()<.4?F(p/g,d/g):F(p,d);else if(L===2)shown=Math.random()<.5?F(p,d):M(w,r,d);else shown=M(w,r,d);
+   return {kind:'mark',line:o,q:`Markiere ${shown} auf dem Zahlenstrahl. Tippe auf den richtigen Strich.`,check:tt=>({ok:tt!==null&&tt!==undefined&&(s*d+tt)*d===p*d}),ans:shown,target:t,hint:'Zähle die Abschnitte zwischen zwei ganzen Zahlen. Das ist der Nenner.',
+   steps:[`Zwischen zwei ganzen Zahlen sind ${d} Abschnitte. Ein Abschnitt ist ${F(1,d)}.`,w?`${shown} heißt: ${w} Ganze und noch ${r} Abschnitte.`:`${shown} = ${F(p,d)}: ${r} Abschnitte nach der 0.`,`Der richtige Strich ist jetzt grün markiert.`],meta:{p,d,t,s}}}}
+]}
+};
+function shapePick(L){const k=pick(L===1?['kreis','rechteck','vieleck']:['kreis','rechteck','rechteck','vieleck']);
+  if(k==='kreis')return {P:shapeParts('kreis',pick(L===1?[2,3,4,5,6,8]:L===2?[4,6,8,10]:[6,8,10,12]))};
+  if(k==='vieleck')return {P:shapeParts('vieleck',pick(L===1?[4,5,6,8]:[4,6,8]))};
+  const [r,c]=L===1?[1,ri(2,6)]:pick(L===2?[[2,3],[2,4],[3,3],[2,5],[2,2]]:[[3,4],[2,6],[2,4],[3,3],[2,5],[4,4]]);return {P:shapeParts('rechteck',0,r,c)}}
+function lineOpts(L){let s,R,d,t;
+  if(L===1){s=0;R=1;d=pick([2,4,5,8,10]);t=ri(1,d-1)}
+  else if(L===2){s=0;R=pick([2,3]);d=pick(R===3?[2,3,4,5]:[2,3,4,5,6]);do{t=ri(1,R*d-1)}while(t%d===0)}
+  else{s=ri(1,4);R=2;d=pick([3,4,5,6,8]);do{t=ri(1,R*d-1)}while(t%d===0)}
+  return {s,R,d,t}}
+function measureTask(g,a0){const big=g>180;return {kind:'measure',g,a0,q:big?'Miss den überstumpfen Winkel α. Benutze das Geodreieck.':'Miss den Winkel α. Benutze das Geodreieck.',
+  check:v=>{if(!v||v.v===undefined)return {ok:false};const x=v.v;if(Math.abs(x-g)<=2)return {ok:true};if(big&&Math.abs(x-(360-g))<=2)return {ok:false,hint:`Du hast den kleinen Winkel gemessen (${x}°). Rechne noch: 360° − ${x}°.`};if(!big&&Math.abs(x-(180-g))<=2)return {ok:false,hint:'Du hast wohl die falsche Skala benutzt. Nimm die Skala, die am Schenkel bei 0 beginnt.'};return {ok:false}},
+  ans:`${g}° (±2° ist ok)`,hint:big?'Der Winkel ist größer als 180°. Miss den kleinen Winkel auf der anderen Seite und rechne 360° minus dein Ergebnis.':'Lege die Mitte des Geodreiecks auf S und die lange Kante auf einen Schenkel. Nimm die Skala, die dort bei 0 beginnt.',
+  steps:big?['Der Winkel ist größer als 180°. Er ist überstumpf.',`Miss den kleinen Winkel auf der anderen Seite: ${360-g}°.`,`Rechne: 360° − ${360-g}° = ${g}°.`,`Oder: Miss über den gestreckten Winkel hinaus: 180° + ${g-180}° = ${g}°.`]:['Lege die Mitte des Geodreiecks (die 0) genau auf S.','Lege die lange Kante genau auf den ersten Schenkel.','Lies an der Skala ab, die an diesem Schenkel bei 0 beginnt.',`Der Winkel ist ${g}° groß. Ich lasse ±2° gelten.`],meta:{g}}}
+function drawTask(g,a0){const big=g>180;return {kind:'draw',g,a0,q:`Zeichne den Winkel α = <b>${g}°</b>. Ziehe den blauen Punkt. Der Bogen zeigt deinen Winkel.`,check:c=>{const d=Math.abs(c-g);return {ok:Math.min(d,360-d)<=2}},ans:`${g}° (±2° ist ok)`,
+  hint:big?`Tipp: ${g}° = 180° + ${g-180}°. Oder zeichne 360° − ${g}° = ${360-g}° auf der anderen Seite.`:'Lege das Geodreieck mit der Mitte auf S und der Kante auf den Schenkel. Suche die Gradzahl auf der Skala, die dort bei 0 beginnt.',
+  steps:big?[`${g}° = 180° + ${g-180}°.`,'Lege das Geodreieck an S an. Die Verlängerung des Schenkels über S hinaus sind 180°.',`Zeichne von dort aus noch ${g-180}° weiter.`,`Oder: 360° − ${g}° = ${360-g}°. Zeichne ${360-g}° auf der anderen Seite.`,'Der grüne Schenkel zeigt die Lösung.']:['Lege die Mitte des Geodreiecks auf S.','Lege die lange Kante auf den Schenkel.',`Suche ${g}° auf der Skala, die am Schenkel bei 0 beginnt.`,'Ziehe den Punkt dorthin. Der grüne Schenkel zeigt die Lösung.'],meta:{g}}}
+
+const SUBL={'w1.teile':'Teile eines Winkels','w1.griech':'Griechische Buchstaben','w1.ecke':'Winkel im Dreieck/Viereck benennen','w1.wissen':'Begriffe','w2.grad':'Winkelart nach Gradzahl','w2.bild':'Winkelart am Bild','w2.uhr':'Winkel an der Uhr','w3.mess':'Winkel messen','w3.ueber':'Überstumpfe Winkel messen','w4.zeich':'Winkel zeichnen','w4.ueber':'Überstumpfe Winkel zeichnen','w4.rechnen':'180° + Rest / 360° − Winkel','b1.lesen':'Bruchteil ablesen','b1.faerben':'Bruchteil färben','b2.ber':'Bruchteile berechnen','b3.umr':'Größen umrechnen','b3.rueck':'Größe als Bruch angeben','b4.nenner':'Vergleichen: gleicher Nenner','b4.zaehler':'Vergleichen: gleicher Zähler','b4.gemischt':'Gemischte Zahlen vergleichen','b4.ordnen':'Brüche ordnen','b5.zuGem':'Unechter Bruch → gemischte Zahl','b5.zuBruch':'Gemischte Zahl → Bruch','b6.erw':'Erweitern','b6.kuerz':'Kürzen','b6.voll':'Vollständig kürzen','b6.luecke':'Lücke beim Erweitern/Kürzen','b6.zahl':'Erweiterungs-/Kürzungszahl finden','b7.lesen':'Zahlenstrahl ablesen','b7.mark':'Zahlenstrahl markieren'};
+const TIDS=Object.keys(T);
+const ts=id=>state.t[id]||(state.t[id]={lv:1,st:0,fl:0,n:0,ok:0});
+function wpick(arr,wf){const ws=arr.map(wf),tot=ws.reduce((a,b)=>a+b,0);let x=Math.random()*tot;for(let i=0;i<arr.length;i++){x-=ws[i];if(x<=0)return arr[i]}return arr[arr.length-1]}
+function finish(t,tid,sub,lv){t.topic=tid;t.sub=sub.id;t.lv=lv;return t}
+function genTopic(tid,lv,last){const subs=T[tid].subs.filter(s=>s.lv.includes(lv));let t;
+  for(let k=0;k<6;k++){const sub=wpick(subs,s=>s.w*(1+(state.err[s.id]||0)));t=finish(sub.make(lv),tid,sub,lv);if(t.q!==last)break}return t}
+function genSub(id,lv){for(const tid of TIDS)for(const s of T[tid].subs)if(s.id===id){const L=lv===undefined?s.lv[0]:Math.min(Math.max(lv,s.lv[0]),s.lv[s.lv.length-1]);return finish(s.make(L),tid,s,L)}}
+function genReview(light,last,pool){const tids=pool&&pool.length?pool:(TIDS.filter(t=>ts(t).n>0).length?TIDS.filter(t=>ts(t).n>0):['w2','b4']);
+  const subs=[];tids.forEach(t=>T[t].subs.forEach(s=>subs.push([t,s])));
+  for(let k=0;k<6;k++){const [tid,s]=wpick(subs,([t,s])=>s.w*(1+2*(state.err[s.id]||0)));const lv=light?s.lv[0]:Math.min(Math.max(ts(tid).lv,s.lv[0]),s.lv[s.lv.length-1]);const t=finish(s.make(lv),tid,s,lv);if(t.q!==last||k===5)return t}}
+
+/* ================= Plan ================= */
+const SESS=[['w1','w2'],['w3','w2'],['w4','w3'],['b1','b2'],['b3','b4'],['b5','b6'],['b6','b7'],['b7','b2','b4']];
+const pend=()=>SESS.map((_,i)=>i).filter(i=>!state.plan.done.includes(i));
+function takeSess(P,k){const o=[];for(const i of P.slice(0,k)){if(o.length&&uniq(o.concat(i).flatMap(j=>SESS[j])).length>5)break;o.push(i)}return o}
+const dayGet=(k=todayStr())=>state.days[k]||{n:0,ok:0,sec:0,goal:false};
+const dayRec=(k=todayStr())=>state.days[k]||(state.days[k]={n:0,ok:0,sec:0,goal:false});
+function todayPlan(){const D=dayNum(),P=pend();
+  const learn=(idx,note)=>({kind:'learn',idx,topics:uniq(idx.flatMap(i=>SESS[i])),note});
+  if(D<=12){if(!P.length)return {kind:'review',note:'Alle Themen sind dran gewesen. Jetzt festigen wir die schwierigen Stellen.'};
+    const left=12-Math.max(D,5)+1,k=Math.ceil(P.length/left);
+    return learn(takeSess(P,k),D<5?'Der Plan startet am 5.12. Du kannst heute schon anfangen.':k>1?'Du hast ein paar Tage ausgelassen. Kein Problem! Ich habe den Plan neu verteilt.':'')}
+  if(D===13){if(P.length)return learn(takeSess(P,P.length),'Heute holen wir die fehlenden Themen nach. Die Probearbeit ist dann morgen.');if(!state.plan.exam)return {kind:'exam',note:'Heute ist Probearbeit! Keine Hilfe, kein Zeitdruck. Danach siehst du, was du schon kannst.'};return {kind:'review',note:'Heute üben wir deine schwierigen Stellen.'}}
+  if(D===14){if(!state.plan.exam)return {kind:'exam',note:'Heute ist Probearbeit! Keine Hilfe, kein Zeitdruck.'};return {kind:'review',note:'Heute üben wir gezielt, was in der Probearbeit noch schwer war.'}}
+  if(D===15)return {kind:'light',note:'Morgen ist die Mathearbeit. Heute nur eine leichte Runde. Du bist gut vorbereitet!'};
+  if(D===16)return {kind:'warm',note:'Heute ist die Mathearbeit. Ein kurzes Aufwärmen – dann los. Du schaffst das!'};
+  return {kind:'free',note:'Die Mathearbeit ist vorbei. Du kannst weiter Sterne sammeln.'}}
+function projection(){const D=dayNum(),out={},goal=dayGet().goal;const P=pend();
+  let start=Math.max(D,5);if(D>=5&&goal)start=D+1;
+  for(let d=start;d<=12;d++){const left=12-d+1,k=Math.ceil(P.length/left);const s=takeSess(P,k);P.splice(0,s.length);out[d]=s.length?uniq(s.flatMap(i=>SESS[i])).map(t=>T[t].name):['Wiederholen']}
+  const ex=!!state.plan.exam,open=d=>d>D||(d===D&&!goal);
+  if(open(13))out[13]=ex?['Schwächen üben']:P.length?['Nachholen']:['Probearbeit'];
+  if(open(14))out[14]=ex||(out[13]&&out[13][0]==='Probearbeit')?['Schwächen üben']:['Probearbeit'];
+  if(open(15))out[15]=['Leichte Wiederholung'];if(D<=16)out[16]=['Mathearbeit'];return out}
+
+/* ================= Ansichten ================= */
+let view='home',S=null;
+const V=$('#view');
+function setNav(){document.querySelectorAll('#nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view&&!S));$('#cntn').textContent=state.stars;$('#snd').textContent=state.sound?'Töne an':'Töne aus'}
+function go(v,arg){view=v;S=null;({home:renderHome,topics:renderTopics,topic:renderTopic,sky:renderSky,parents:renderParents}[v]||renderHome)(arg);setNav();window.scrollTo(0,0)}
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='snd'){state.sound=!state.sound;save();setNav();if(state.sound)sGood();return}go(b.dataset.v)};
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let lastSkyStars=null;
+function skySVG(n,lit,isNew){const R=rng(7);let s=`<defs><radialGradient id="mg"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#fff1b8"/></radialGradient><radialGradient id="gl"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".7"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081230"/><stop offset=".7" stop-color="#16306c"/><stop offset="1" stop-color="#2a4a8f"/></linearGradient></defs><rect width="1000" height="520" fill="url(#bg)"/>`;
+  for(let i=0;i<70;i++){s+=`<circle cx="${r1(R()*1000)}" cy="${r1(R()*380)}" r="${r1(.6+R()*.8)}" fill="#fff" opacity=".35"/>`}
+  s+=`<circle cx="860" cy="88" r="70" fill="url(#gl)"/><circle cx="860" cy="88" r="40" fill="url(#mg)"/><circle cx="876" cy="78" r="36" fill="#0c1a40" opacity=".9"/>`;
+  const R2=rng(42);const shown=Math.min(n,600);
+  for(let i=0;i<shown;i++){let x,y;do{x=20+R2()*960;y=14+R2()*360}while(Math.hypot(x-860,y-88)<70);const big=(i+1)%10===0;const nw=isNew&&i>=n-isNew;
+    if(big)s+=`<g class="${nw?'st-new':'tw2'}"><path transform="translate(${r1(x-14)} ${r1(y-14)}) scale(.7)" d="${STAR}" fill="#ffc83d"/></g>`;
+    else s+=`<circle class="${nw?'st-new':(i%3?'tw1':'tw2')}" cx="${r1(x)}" cy="${r1(y)}" r="${r1(2.2+R2()*1.6)}" fill="${i%4?'#fff6d6':'#ffe08a'}"/>`}
+  s+=`<path d="M0,430 C180,380 320,420 500,400 C680,380 820,420 1000,395 V520 H0Z" fill="#e9eef8"/><path d="M0,455 C220,430 420,470 620,445 C780,428 900,452 1000,440 V520 H0Z" fill="#f7f9fd"/>`;
+  const tree=(x,y,h)=>`<path d="M${x},${y-h} l${h*.32},${h*.45} h-${h*.12} l${h*.26},${h*.4} h-${h*.14} l${h*.2},${h*.32} h-${h*1.04} l${h*.2},-${h*.32} h-${h*.14} l${h*.26},-${h*.4} h-${h*.12}z" fill="#1d6a50"/><rect x="${x-4}" y="${y+h*.17}" width="8" height="${h*.12}" fill="#5a3b22"/>`;
+  s+=tree(90,420,90)+tree(150,430,64)+tree(930,410,84)+tree(870,425,60);
+  const houses=[[260,400,110,80],[400,392,90,96],[540,404,120,74],[690,396,100,88]];let w=0;
+  houses.forEach(([x,y,hw,hh])=>{s+=`<path d="M${x},${y} h${hw} v${hh} h-${hw}z" fill="#2b2f4f"/><path d="M${x-10},${y} L${x+hw/2},${y-46} L${x+hw+10},${y}z" fill="#e9eef8"/><path d="M${x-4},${y} L${x+hw/2},${y-40} L${x+hw+4},${y}z" fill="#7b2e2a"/>`;
+    for(let k=0;k<3;k++){const on=w<lit;s+=`<rect x="${x+12+k*(hw-24-22)/2}" y="${y+18}" width="22" height="26" rx="3" fill="${on?'#ffcf5a':'#1a1d33'}" ${on?'filter="drop-shadow(0 0 6px #ffcf5a)"':''}/>`;w++}});
+  for(let i=0;i<26;i++){const x=r1(R()*1000),d=r1(6+R()*8),dl=r1(-R()*10);s+=`<circle class="flake" style="animation-duration:${d}s;animation-delay:${dl}s" cx="${x}" cy="0" r="${r1(1.2+R()*1.8)}" fill="#fff" opacity=".8"/>`}
+  return `<svg viewBox="0 0 1000 520" role="img" aria-label="Winterhimmel mit ${n} Sternen">${s}</svg>`}
+const litCount=()=>Math.min(12,Object.values(state.days).filter(d=>d.goal).length);
+function daysLeft(){const t=NOWF(),a=new Date(t.getFullYear(),t.getMonth(),t.getDate());return Math.round((new Date(2026,11,16)-a)/864e5)}
+
+function renderHome(){const p=todayPlan(),dr=dayGet(),D=dayNum(),dl=daysLeft();const pr=projection();
+  const goalN=12,prog=Math.min(100,Math.round(dr.n/goalN*100));
+  let btn='',title='',chips='';
+  if(p.kind==='learn'){title=dr.goal?'Tagesziel geschafft! Magst du schon vorarbeiten?':'Heute übst du:';chips=p.topics.map(t=>`<span class="chip">${T[t].name}</span>`).join('');btn=dr.goal?'Bonus-Runde':'Los geht\'s'}
+  else if(p.kind==='exam'){title='Probearbeit';btn='Probearbeit starten'}
+  else if(p.kind==='light'){title='Leichte Wiederholung';btn='Los geht\'s'}
+  else if(p.kind==='warm'){title='Aufwärmen';btn='Aufwärmen'}
+  else {title=p.kind==='free'?'Freies Üben':'Wiederholen';btn='Los geht\'s'}
+  const weak=Object.entries(state.err).filter(e=>e[1]>=1).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const cal=[5,6,7,8,9,10,11,12,13,14,15,16].map(d=>{const k='2026-12-'+pad2(d),rec=state.days[k],isT=d===D,past=d<D;
+    const lbl=pr[d]?pr[d].join(', '):past?(rec&&rec.n?`${rec.n} Aufgaben`:'frei'):'';
+    return `<div class="day ${isT?'today':''} ${rec&&rec.goal?'done':''} ${past&&!(rec&&rec.goal)?'past':''} ${d===16?'exam':''}"><b>${d}.12.${rec&&rec.goal?' ✓':''}</b>${isT?'<i>heute</i><br>':''}${esc(lbl)}</div>`}).join('');
+  V.innerHTML=`<div class="sky">${skySVG(state.stars,litCount(),0)}<div class="skyinfo"><span class="pill"><b>${state.stars}</b> Sterne</span>${dl>0?`<span class="pill">Noch <b>${dl}</b> ${dl===1?'Tag':'Tage'} bis zur Mathearbeit</span>`:dl===0?'<span class="pill"><b>Heute</b> ist die Mathearbeit. Viel Glück!</span>':''}</div></div>
+  <div class="card"><h1>${title}</h1>${p.note?`<p>${esc(p.note)}</p>`:''}<div class="chips">${chips}</div>
+   <div class="row"><b>Heute: ${dr.n} von ${goalN} Aufgaben</b>${dr.goal?'<span class="tag" style="background:var(--ok)">Tagesziel ✓</span>':''}</div><div class="bar"><i style="width:${prog}%"></i></div>
+   <p class="muted">Etwa 15 Minuten. Kein Zeitdruck. Für jede richtige Aufgabe bekommst du einen Stern.</p>
+   <div class="row"><button class="btn main" id="start">${btn}</button><button class="btn sec" data-go="topics">Thema selbst wählen</button><button class="btn sec" id="ex">Probearbeit</button></div></div>
+  ${weak.length?`<div class="card"><h2>Das üben wir öfter</h2><p>${weak.map(w=>esc(SUBL[w[0]]||w[0])).join(' · ')}</p><p class="muted">Diese Aufgaben kommen häufiger dran, bis sie gut klappen.</p></div>`:''}
+  <div class="card"><h2>Dein Plan bis zur Mathearbeit</h2><p class="muted">Verpasste Tage sind kein Problem. Der Plan verteilt sich automatisch neu.</p><div class="cal">${cal}</div></div>`;
+  $('#start').onclick=()=>startSession(p.kind==='learn'?'today':p.kind==='exam'?'exam':p.kind==='light'?'light':p.kind==='warm'?'warm':'review',{plan:p});
+  $('#ex').onclick=()=>startExamIntro();
+  V.querySelector('[data-go]').onclick=()=>go('topics')}
+
+function lvStars(l){return `<span class="lvl">${[1,2,3].map(i=>starSvg(i<=l?'#ffc83d':'#ddd6c4')).join('')}</span>`}
+function renderTopics(){const sec=a=>`<h2 style="margin-top:22px">${a}</h2><div class="grid">${TIDS.filter(t=>T[t].area===a).map(t=>{const s=ts(t);const rate=s.n?Math.round(s.ok/s.n*100):null;
+  return `<button class="tc" data-t="${t}"><b style="font-size:19px">${T[t].name}</b>${lvStars(s.lv)}<small>${s.n?`${s.n} Aufgaben · ${rate}% beim 1. Versuch`:'Noch nicht geübt'}</small></button>`}).join('')}</div>`;
+  V.innerHTML=`<h1>Themen</h1><p>Tippe auf ein Thema. Du siehst zuerst eine kurze Erklärung.</p>${sec('Winkel')}${sec('Brüche')}`;
+  V.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go('topic',b.dataset.t))}
+function renderTopic(tid){const s=ts(tid);V.innerHTML=`<button class="ib" id="bk">‹ Themen</button><div class="card"><h1>${T[tid].name}</h1>${CARDS[tid]()}</div>
+  <div class="card"><h2>Üben</h2><p>Wähle eine Stufe. Stufe ${s.lv} passt gerade gut zu dir.</p><div class="row">${[1,2,3].map(l=>`<button class="btn ${l===s.lv?'main':''}" data-l="${l}">Stufe ${l}</button>`).join('')}</div></div>`;
+  $('#bk').onclick=()=>go('topics');V.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>startSession('topic',{tid,lv:+b.dataset.l}))}
+function renderSky(){V.innerHTML=`<h1>Dein Winterhimmel</h1><div class="sky">${skySVG(state.stars,litCount(),0)}</div>
+  <div class="card"><p><b>${state.stars} Sterne</b> leuchten schon. Jeder 10. Stern wird ein großer Weihnachtsstern.</p><p>Für jedes geschaffte Tagesziel geht im Dorf ein Fenster an: <b>${litCount()} von 12</b> Fenstern leuchten.</p></div>`}
+
+/* ================= Eltern ================= */
+function renderParents(){const days=Object.entries(state.days).filter(([,d])=>d.n>0).sort();const rows=days.map(([k,d])=>`<tr><td>${k.split('-').reverse().join('.')}</td><td class="r">${d.n}</td><td class="r">${d.n?Math.round(d.ok/d.n*100):0}%</td><td class="r">${Math.round(d.sec/60)} min</td><td>${d.goal?'✓':''}</td></tr>`).join('');
+  const st=TIDS.map(t=>({t,s:ts(t)})).filter(x=>x.s.n>=3).map(x=>({...x,r:x.s.ok/x.s.n}));
+  const strong=st.filter(x=>x.r>=.8).sort((a,b)=>b.r-a.r),weakT=st.filter(x=>x.r<.7).sort((a,b)=>a.r-b.r);
+  const errs=Object.entries(state.err).filter(e=>e[1]>=1).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const ex=state.plan.exam;
+  const exH=ex?`<h3>Probearbeit vom ${ex.date.split('-').reverse().join('.')}: ${ex.ok} von ${ex.n} richtig</h3>${TIDS.map(t=>{const r=ex.res[t];if(!r)return '';const p=Math.round(r[0]/r[1]*100);return `<div class="hb"><span style="width:12em">${T[t].name}</span><span class="hbar"><i style="width:${p}%;background:${p>=75?'#17834f':p>=50?'#e0a21b':'#c9372f'}"></i></span><span>${r[0]}/${r[1]}</span></div>`}).join('')}`:'<p class="muted">Noch keine Probearbeit geschrieben.</p>';
+  const syncTxt=sync==='cloud'?'Gespeichert in deinem Claude-Konto (Datenbank dieser App, privat für dein Konto) und zusätzlich auf diesem Gerät.':sync==='error'?'Das Konto ist gerade nicht erreichbar. Der Lernstand liegt sicher auf diesem Gerät und wird später nachgetragen.':'Nur auf diesem Gerät gespeichert (Browser-Speicher). Öffne die App über den claude.ai-Link und sei angemeldet, dann wird auch im Konto gespeichert.';
+  V.innerHTML=`<h1>Elternübersicht</h1>
+  <div class="card"><h2>Geübte Tage</h2>${rows?`<div class="scroll"><table class="t"><tr><th>Tag</th><th class="r">Aufgaben</th><th class="r">1. Versuch richtig</th><th class="r">Zeit</th><th>Ziel</th></tr>${rows}</table></div>`:'<p class="muted">Noch keine Übungstage.</p>'}
+   <p class="muted">Insgesamt ${state.stars} Sterne · Plan-Abschnitte erledigt: ${state.plan.done.length} von ${SESS.length}</p></div>
+  <div class="card"><h2>Stärken</h2><p>${strong.length?strong.map(x=>`${T[x.t].name} (${Math.round(x.r*100)}%)`).join(' · '):'<span class="muted">Noch zu wenig Daten (ab 3 Aufgaben je Thema).</span>'}</p>
+   <h2>Schwächen</h2><p>${weakT.length?weakT.map(x=>`${T[x.t].name} (${Math.round(x.r*100)}%)`).join(' · '):'<span class="muted">Keine auffälligen Schwächen.</span>'}</p>
+   ${errs.length?`<h3>Häufige Fehler (kommen öfter dran)</h3><p>${errs.map(e=>esc(SUBL[e[0]]||e[0])).join(' · ')}</p>`:''}
+   <p class="note">Prozent = beim ersten Versuch richtig. Stufen: ${TIDS.map(t=>`${T[t].name} ${ts(t).lv}`).join(', ')}.</p></div>
+  <div class="card"><h2>Probearbeit</h2>${exH}</div>
+  <div class="card"><h2>Speicherort</h2><p>${syncTxt}</p>
+   <h3>Sicherungscode</h3><p class="note">Kopiere den Code und bewahre ihn auf (z. B. in Notizen). Damit kannst du den Lernstand auf einem anderen Gerät wiederherstellen.</p>
+   <textarea id="code" readonly></textarea><div class="row" style="margin-top:8px"><button class="btn sec" id="cp">Code kopieren</button></div>
+   <h3>Code einfügen</h3><textarea id="imp" placeholder="Sicherungscode hier einfügen"></textarea><div class="row" style="margin-top:8px"><button class="btn sec" id="ld">Lernstand laden</button><span id="ldm" class="note"></span></div>
+   <h3>Einstellungen</h3><div class="row"><button class="btn sec" id="snd2">${state.sound?'Töne ausschalten':'Töne einschalten'}</button><button class="btn" id="rst">Alles zurücksetzen</button><span id="rsm" class="note"></span></div></div>`;
+  $('#code').value=exportCode();
+  $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(exportCode());toast('Code kopiert')}catch(e){$('#code').select();toast('Bitte markierten Text kopieren')}};
+  $('#ld').onclick=()=>{const r=importCode($('#imp').value);$('#ldm').textContent=r?'Geladen!':'Der Code ist leider nicht gültig.';if(r){setNav();setTimeout(()=>go('parents'),700)}};
+  $('#snd2').onclick=()=>{state.sound=!state.sound;save();go('parents')};
+  let arm=false;$('#rst').onclick=()=>{if(!arm){arm=true;$('#rsm').textContent='Wirklich? Alle Sterne und der Fortschritt werden gelöscht. Nochmal tippen zum Bestätigen.';return}state=fresh();save();go('parents');toast('Zurückgesetzt')}}
+function exportCode(){return 'STERN1:'+btoa(unescape(encodeURIComponent(JSON.stringify(state))))}
+function importCode(c){try{c=(c||'').trim();if(!c.startsWith('STERN1:'))return false;const o=JSON.parse(decodeURIComponent(escape(atob(c.slice(7)))));if(!o||o.v!==1||typeof o.stars!=='number')return false;state=norm(o);save();return true}catch(e){return false}}
+
+/* ================= Erklärkarten ================= */
+const ART6=[['spitz',50,'0° bis 90°'],['recht',90,'genau 90°'],['stumpf',135,'90° bis 180°'],['gestreckt',180,'genau 180°'],['überstumpf',250,'180° bis 360°'],['voll',360,'genau 360°']];
+const CARDS={
+w1:()=>`<div class="cardx"><div class="stage"><svg viewBox="0 0 400 300">${angParts({S:[90,230],a0:0,g:50,L:250,ar:70,lab:'α'})}<text x="250" y="262" font-size="18" font-weight="800" fill="#2a63c9">Schenkel</text><text x="170" y="120" font-size="18" font-weight="800" fill="#2a63c9" transform="rotate(-50 170 120)">Schenkel</text><text x="40" y="280" font-size="16" font-weight="800" fill="#c9372f">Scheitelpunkt S</text></svg></div>
+ <div><p>Ein Winkel hat <b>zwei Schenkel</b>.</p><p>Beide beginnen im <b>Scheitelpunkt S</b>.</p><p>Der Bogen zeigt den Winkel. Winkel haben griechische Namen:</p><table class="t"><tr><td class="big" style="font-size:30px">α</td><td>Alpha</td><td class="big" style="font-size:30px">β</td><td>Beta</td></tr><tr><td class="big" style="font-size:30px">γ</td><td>Gamma</td><td class="big" style="font-size:30px">δ</td><td>Delta</td></tr><tr><td class="big" style="font-size:30px">ε</td><td>Epsilon</td><td></td><td></td></tr></table></div></div>`,
+w2:()=>`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${ART6.map(([k,g,t])=>`<div style="text-align:center"><div class="stage"><svg viewBox="0 0 200 150">${angParts({S:[100,80],a0:0,g,L:70,ar:22,noS:true})}</svg></div><b>${ARTN[k]}</b><br><span class="muted">${t}</span></div>`).join('')}</div>
+ <p><b>Merke:</b> Genau 90° heißt recht. Genau 180° heißt gestreckt. Genau 360° ist ein Vollwinkel.</p><p><b>An der Uhr:</b> Von einer Zahl zur nächsten sind es 30°. Um 3 Uhr bilden die Zeiger einen rechten Winkel (90°).</p>`,
+w3:()=>`<div class="cardx"><div class="stage"><svg viewBox="40 60 330 230">${angParts({S:[200,240],a0:0,g:60,L:150,ar:34,lab:'α'})}<g transform="translate(200 240)">${geoG().replace('id="geo"','')}</g></svg></div>
+ <div><p><b>1.</b> Lege die Mitte des Geodreiecks (die 0) auf S.</p><p><b>2.</b> Lege die lange Kante genau auf einen Schenkel.</p><p><b>3.</b> Lies die Skala ab, die an diesem Schenkel bei 0 beginnt.</p><p><b>Überstumpf?</b> Miss den kleinen Winkel. Rechne 360° minus kleinen Winkel.</p><p class="muted">In der App: Ziehe das Geodreieck. Drehe es am blauen Knopf. Mit ↺ ↻ drehst du um 1°. „An S legen" hilft beim Anlegen. Die Lupe vergrößert.</p></div></div>`,
+w4:()=>`<div class="cardx"><div class="stage"><svg viewBox="0 0 400 300">${angParts({S:[200,170],a0:0,g:250,L:130,ar:34,lab:'α'})}<line x1="200" y1="170" x2="70" y2="170" stroke="#9aa3c4" stroke-width="3" stroke-dasharray="8 6"/><text x="80" y="160" font-size="15" font-weight="800" fill="#5b6488">180°</text></svg></div>
+ <div><p><b>1.</b> Zeichne S und einen Schenkel.</p><p><b>2.</b> Lege das Geodreieck an. Markiere die Gradzahl.</p><p><b>3.</b> Verbinde S mit der Markierung.</p><p><b>Überstumpf, z. B. 250°:</b><br>250° = 180° + 70°. Oder: 360° − 250° = 110° auf der anderen Seite.</p><p class="muted">In der App ziehst du den blauen Punkt. Der Bogen öffnet sich gegen den Uhrzeigersinn.</p></div></div>`,
+b1:()=>`<div class="cardx">${shapeSVG(shapeParts('kreis',4),[0,1,2])}<div><p>Das Ganze ist in <b>4 gleiche Teile</b> geteilt. Das ist der <b>Nenner</b> (unten).</p><p><b>3 Teile</b> sind gefärbt. Das ist der <b>Zähler</b> (oben).</p><p style="font-size:26px">${F(3,4)} ist gefärbt.</p><p>Hat die Figur mehr Teile als der Nenner? Dann rechne: Teile : Nenner · Zähler.</p></div></div>`,
+b2:()=>`<div class="cardx"><div class="stage"><svg viewBox="0 0 400 140">${[...Array(10)].map((_,i)=>`<rect x="${20+i*36+Math.floor(i/2)*4}" y="30" width="30" height="40" rx="6" fill="${i<6?'#ffc83d':'#fff'}" stroke="#18203f" stroke-width="2"/>`).join('')}${[0,1,2,3,4].map(k=>`<text x="${50+k*76}" y="100" text-anchor="middle" font-size="16" font-weight="800" fill="#2a63c9">1/5</text>`).join('')}</svg></div>
+ <div><p style="font-size:22px">${F(3,5)} von 10</p><p><b>1.</b> Durch den Nenner teilen: 10 : 5 = 2. Das ist ${F(1,5)}.</p><p><b>2.</b> Mal den Zähler: 2 · 3 = 6.</p><p>${F(3,5)} von 10 sind <b>6</b>.</p></div></div>`,
+b3:()=>`<div class="cardx"><table class="t"><tr><td>1 m</td><td>= 100 cm</td></tr><tr><td>1 kg</td><td>= 1000 g</td></tr><tr><td>1 min</td><td>= 60 s</td></tr><tr><td>1 h</td><td>= 60 min</td></tr><tr><td>1 d (Tag)</td><td>= 24 h</td></tr><tr><td>1 Jahr</td><td>= 12 Monate</td></tr></table>
+ <div><p style="font-size:22px">${F(3,4)} h = ? min</p><p>1 h = 60 min.</p><p>60 : 4 = 15. Das ist ${F(1,4)} h.</p><p>15 · 3 = 45. Also ${F(3,4)} h = <b>45 min</b>.</p></div></div>`,
+b4:()=>`<div class="cardx"><div class="stage"><svg viewBox="0 0 400 200">${[...Array(8)].map((_,i)=>`<rect x="${20+i*45}" y="20" width="45" height="40" fill="${i<5?'#ffc83d':'#fff'}" stroke="#18203f" stroke-width="2"/>`).join('')}${[...Array(8)].map((_,i)=>`<rect x="${20+i*45}" y="70" width="45" height="40" fill="${i<3?'#ffc83d':'#fff'}" stroke="#18203f" stroke-width="2"/>`).join('')}${[...Array(4)].map((_,i)=>`<rect x="${20+i*90}" y="140" width="90" height="40" fill="${i<3?'#8fd1b0':'#fff'}" stroke="#18203f" stroke-width="2"/>`).join('')}<text x="390" y="48" text-anchor="end" font-size="16" font-weight="800">5/8</text><text x="390" y="98" text-anchor="end" font-size="16" font-weight="800">3/8</text></svg></div>
+ <div><p><b>Gleicher Nenner:</b> Die Teile sind gleich groß. Der größere Zähler gewinnt.<br><span style="font-size:22px">${F(5,8)} &gt; ${F(3,8)}</span></p><p><b>Gleicher Zähler:</b> Gleich viele Teile. Der kleinere Nenner hat größere Teile.<br><span style="font-size:22px">${F(3,4)} &gt; ${F(3,8)}</span></p><p class="muted">Die offene Seite von &lt; und &gt; zeigt immer zur größeren Zahl.</p></div></div>`,
+b5:()=>`<div class="cardx"><div class="stage"><svg viewBox="0 0 400 110">${[0,1,2].map(b=>[0,1,2,3].map(i=>`<rect x="${14+b*128+i*28}" y="30" width="28" height="46" fill="${b*4+i<11?'#ffc83d':'#fff'}" stroke="#18203f" stroke-width="2"/>`).join('')).join('')}</svg></div>
+ <div><p><b>Unechter Bruch:</b> Der Zähler ist größer als der Nenner, z. B. ${F(11,4)}.</p><p><b>Gemischte Zahl:</b> Ganze und ein Bruch, z. B. ${M(2,3,4)}.</p><p><b>Hin:</b> 11 : 4 = 2 Rest 3 → ${M(2,3,4)}</p><p><b>Zurück:</b> 2 · 4 + 3 = 11 → ${F(11,4)}</p></div></div>`,
+b6:()=>`<div class="cardx"><div><p style="font-size:24px">${F(2,3)} = ${F(8,12)}</p><p><b>Erweitern:</b> Zähler und Nenner <b>mal</b> die gleiche Zahl (hier 4).</p><p><b>Kürzen:</b> Zähler und Nenner <b>durch</b> die gleiche Zahl.</p><p>Der Wert bleibt gleich. Nur die Teile sind anders.</p></div>
+ <div><p><b>Vollständig kürzen:</b> Kürze, bis es keine gemeinsame Zahl mehr gibt.</p><p style="font-size:22px">${F(12,18)} = ${F(6,9)} = ${F(2,3)}</p><p><b>Erweiterungszahl finden:</b> ${F(3,5)} = ${F(12,20)} → 20 : 5 = 4.</p></div></div>`,
+b7:()=>`${lineSVG({s:0,R:2,d:4,arrow:3})}<p>Zwischen 0 und 1 sind <b>4 gleiche Abschnitte</b>. Ein Abschnitt ist ${F(1,4)}.</p><p>Der Pfeil steht 3 Abschnitte nach der 0: ${F(3,4)}.</p><p>Nach der 1 geht es weiter: 1 und 2 Abschnitte = ${M(1,2,4)} = ${F(6,4)}.</p>`
+};
+
+/* ================= Übungs-Ablauf ================= */
+function startExamIntro(){S=null;view='exam';setNav();V.innerHTML=`<div class="card"><h1>Probearbeit</h1><p>${TIDS.length*2} Aufgaben aus allen Themen.</p><p>Du bekommst keine Tipps und hast keinen Zeitdruck. Mach Pausen, wenn du willst.</p><p>Am Ende siehst du, was schon gut klappt und was du noch üben kannst.</p><div class="row"><button class="btn main" id="go">Starten</button><button class="btn sec" id="bk">Zurück</button></div></div>`;$('#go').onclick=()=>startSession('exam',{});$('#bk').onclick=()=>go('home')}
+function startSession(type,o){const items=[];let title='';
+  if(type==='today'){const tp=o.plan.topics;const per=Math.max(2,Math.min(5,Math.ceil(10/tp.length)));tp.forEach(t=>{items.push({k:'card',t});for(let i=0;i<per;i++)items.push({k:'task',t})});for(let i=0;i<3;i++)items.push({k:'task',rev:true});title='Heute';}
+  else if(type==='topic'){items.push({k:'task',t:o.tid,lv:o.lv});for(let i=1;i<8;i++)items.push({k:'task',t:o.tid,lv:o.lv});title=T[o.tid].name}
+  else if(type==='exam'){TIDS.forEach(t=>{items.push({k:'task',t,lv:2});items.push({k:'task',t,lv:3})});title='Probearbeit'}
+  else if(type==='light'){for(let i=0;i<10;i++)items.push({k:'task',rev:true,light:true});title='Leichte Wiederholung'}
+  else if(type==='warm'){for(let i=0;i<6;i++)items.push({k:'task',rev:true,light:true});title='Aufwärmen'}
+  else{for(let i=0;i<12;i++)items.push({k:'task',rev:true});title='Wiederholen'}
+  S={type,o,items,i:-1,title,stars0:state.stars,ok:0,n:0,res:{},wrongs:[],last:''};view='practice';setNav();next()}
+function next(){S.i++;if(S.i>=S.items.length)return endSession();const it=S.items[S.i];
+  if(it.k==='card'){renderShell(`<h1>${T[it.t].name}</h1>${CARDS[it.t]()}<div class="act"><button class="btn main" id="nx">Verstanden – los!</button></div>`);$('#nx').onclick=next;return}
+  let t;if(it.rev)t=genReview(it.light,S.last,S.type==='today'?S.o.plan.topics.concat(TIDS.filter(x=>ts(x).n>0)):null);else t=genTopic(it.t,it.lv||ts(it.t).lv,S.last);
+  S.last=t.q;S.task=t;S.att=0;S.t0=Date.now();S.locked=false;renderShell('<div id="task"></div>');mountTask()}
+function renderShell(inner){const tasks=S.items.filter(x=>x.k==='task').length,doneT=S.items.slice(0,S.i).filter(x=>x.k==='task').length;
+  V.innerHTML=`<div class="ph"><span class="t">${S.title}</span><span class="dots">${S.items.filter(x=>x.k==='task').map((_,i)=>`<i class="${i<doneT?'d':i===doneT?'c':''}"></i>`).join('')}</span><button class="ib" id="ps">Pause</button></div><div class="card">${inner}</div>`;
+  $('#ps').onclick=()=>{flush();go('home')}}
+function mountTask(){const t=S.task,box=$('#task');const two=['pad','measure','draw','color','mark'].includes(t.kind)&&t.vis!==undefined||['measure','draw','color'].includes(t.kind);
+  box.innerHTML=`<div class="q">${t.q}</div><div class="tw ${two?'two':''}"><div class="vis" id="vis">${t.vis||''}</div><div class="inp" id="inp"></div></div><div class="fbk" id="fbk" aria-live="polite"></div><div class="act" id="act"></div>`;
+  const inp=$('#inp'),vis=$('#vis');t.get=null;
+  if(t.kind==='choice'){inp.innerHTML=`<div class="opts ${t.cls||''}">${t.opts.map((o,i)=>`<button class="opt" data-i="${i}">${t.show?t.show(o):o}</button>`).join('')}</div>`;
+    inp.onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled||S.locked)return;submit(t.opts[+b.dataset.i],b)}}
+  else if(t.kind==='pad')t.get=padCtl(inp,t.mode,t.unit);
+  else if(t.kind==='measure'){vis.innerHTML=`<div class="stage"><svg viewBox="0 0 400 320">${angParts({a0:t.a0,g:t.g,lab:'α',ar:26})}${geoG()}</svg></div><div class="gtools" id="gt"></div>`;const svg=vis.querySelector('svg');geoCtl(svg,[200,160],[t.a0%180,(t.a0+t.g)%180],$('#gt'));t.get=padCtl(inp,'num','°')}
+  else if(t.kind==='draw')mountDraw(vis,inp,t);
+  else if(t.kind==='color'){let on=[];const draw=()=>{vis.innerHTML=shapeSVG(t.parts,on,true);inp.innerHTML=`<p style="font-size:20px">Gefärbt: <b>${on.length}</b> von ${t.parts.length} Teilen</p><p class="muted">Tippe nochmal auf ein Teil, um die Farbe wegzunehmen.</p>`};draw();
+    vis.onclick=e=>{const p=e.target.closest('[data-i]');if(!p||S.locked)return;const i=+p.dataset.i;on=on.includes(i)?on.filter(x=>x!==i):on.concat(i);draw()};t.get=()=>on.length}
+  else if(t.kind==='mark'){vis.innerHTML=lineSVG({...t.line,mark:true});const svg=vis.querySelector('svg'),{d,R}=t.line,N=R*d,st=520/N;let cur=null;
+    svg.addEventListener('pointerdown',e=>{if(S.locked)return;const p=svgPt(svg,e);cur=Math.max(0,Math.min(N,Math.round((p.x-40)/st)));const x=r1(40+cur*st);svg.querySelector('#mk').innerHTML=`<circle cx="${x}" cy="62" r="11" fill="#2a63c9" opacity=".9"/><line x1="${x}" y1="20" x2="${x}" y2="104" stroke="#2a63c9" stroke-width="3"/>`});
+    inp.innerHTML='';t.get=()=>cur;t.showSol=()=>{const x=r1(40+t.target*st);svg.querySelector('#mk').innerHTML+=`<circle cx="${x}" cy="62" r="13" fill="none" stroke="#17834f" stroke-width="5"/>`}}
+  else if(t.kind==='order'){let seq=[];const draw=()=>{inp.innerHTML=`<div class="tiles">${t.items.map((x,i)=>`<button class="tile" data-i="${i}" ${seq.includes(i)?'disabled':''}>${F(x.n,x.d)}</button>`).join('')}</div><div class="slots">${[0,1,2,3].map(k=>`<button class="slot" data-s="${k}">${seq[k]!==undefined?F(t.items[seq[k]].n,t.items[seq[k]].d):''}</button>${k<3?'<span class="lt">&lt;</span>':''}`).join('')}</div>`};draw();
+    inp.onclick=e=>{if(S.locked)return;const a=e.target.closest('[data-i]'),s=e.target.closest('[data-s]');if(a&&!a.disabled){seq.push(+a.dataset.i);draw()}else if(s&&seq[+s.dataset.s]!==undefined){seq.splice(+s.dataset.s,1);draw()}};t.get=()=>seq.slice()}
+  if(t.kind!=='choice'){$('#act').innerHTML='<button class="btn main" id="chk">Prüfen</button>';$('#chk').onclick=()=>{if(S.locked)return;const v=t.get();if(v===null||v===undefined||(Array.isArray(v)&&v.length<4)||(t.kind==='color'&&v===0)){fb('hint',t.kind==='mark'?'Tippe zuerst auf einen Strich.':t.kind==='order'?'Lege zuerst alle Brüche in die Reihe.':t.kind==='color'?'Färbe zuerst Teile ein.':'Trage zuerst eine Antwort ein.');return}if(v&&v.err){fb('hint',v.err);return}submit(v)}}}
+function mountDraw(vis,inp,t){const S0=[200,160],L=140;let cur=((t.a0+(t.g>180?ri(40,120):t.g+ri(50,110)))%360+360)%360;
+  vis.innerHTML=`<div class="stage"><svg viewBox="0 0 400 320"><g id="ang"></g>${geoG()}<g id="hd" data-h="leg"></g><g id="sol"></g></svg></div><div class="gtools" id="gt"></div>`;
+  const svg=vis.querySelector('svg');geoCtl(svg,S0,[t.a0%180],$('#gt'));
+  const val=()=>((cur-t.a0)%360+360)%360;
+  const draw=()=>{const g=Math.round(val());svg.querySelector('#ang').innerHTML=angParts({a0:t.a0,g:g===0?0.01:g,lab:'α',ar:26,sq:false});const p=pt(S0,cur,L);svg.querySelector('#hd').innerHTML=`<circle cx="${p[0]}" cy="${p[1]}" r="26" fill="transparent"/><circle cx="${p[0]}" cy="${p[1]}" r="12" fill="#2a63c9" stroke="#fff" stroke-width="3"/>`};draw();
+  let drag=false;svg.addEventListener('pointerdown',e=>{if(S.locked||!e.target.closest('#hd'))return;e.preventDefault();e.stopPropagation();drag=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}},true);
+  svg.addEventListener('pointermove',e=>{if(!drag)return;const p=svgPt(svg,e);cur=Math.atan2(-(p.y-S0[1]),p.x-S0[0])/D2R;draw()});
+  const end=()=>drag=false;svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+  inp.innerHTML='<p>Ziehe den <b style="color:#2a63c9">blauen Punkt</b>. Nimm das Geodreieck zu Hilfe.</p><p class="muted">Der Bogen zeigt den Winkel, den du gerade zeichnest. Er öffnet sich gegen den Uhrzeigersinn.</p><div class="row"><button class="btn sec" id="dl">◀ 1°</button><button class="btn sec" id="dr">1° ▶</button></div>';
+  $('#dl').onclick=()=>{if(!S.locked){cur+=1;draw()}};$('#dr').onclick=()=>{if(!S.locked){cur-=1;draw()}};
+  t.get=()=>Math.round(val());t.setCur=a=>{cur=a;draw()};
+  t.showSol=()=>{const p=pt(S0,t.a0+t.g,L);svg.querySelector('#sol').innerHTML=`<line x1="${S0[0]}" y1="${S0[1]}" x2="${p[0]}" y2="${p[1]}" stroke="#17834f" stroke-width="4" stroke-dasharray="8 6"/>`}}
+function padCtl(host,mode,unit){const f=mode==='num'?['v']:mode==='frac'?['n','d']:['w','n','d'];const val={v:'',w:'',n:'',d:''};let foc=f[0];
+  const fl=k=>`<button class="fld ${foc===k?'on':''}" data-f="${k}">${val[k]}</button>`;
+  const draw=()=>{const disp=mode==='num'?fl('v'):`${mode==='mixed'?`<div><div class="plbl">Ganze</div>${fl('w')}</div>`:''}<div class="frbox"><span class="plbl">Zähler</span>${fl('n')}<i></i>${fl('d')}<span class="plbl">Nenner</span></div>`;
+    host.innerHTML=`<div class="pad"><div class="disp">${disp}${unit?`<span class="unit">${esc(unit)}</span>`:''}</div><div class="keys">${[7,8,9,4,5,6,1,2,3].map(k=>`<button data-k="${k}">${k}</button>`).join('')}<button data-k="del" aria-label="löschen">⌫</button><button data-k="0">0</button>${f.length>1?'<button data-k="nx" class="k2">nächstes Feld</button>':'<button data-k="clr" class="k2">leeren</button>'}</div></div>`};
+  draw();
+  const press=k=>{if(S&&S.locked)return;if(k==='del')val[foc]=val[foc].slice(0,-1);else if(k==='clr')val[foc]='';else if(k==='nx')foc=f[(f.indexOf(foc)+1)%f.length];else if(val[foc].length<5)val[foc]=(val[foc]==='0'?'':val[foc])+k;draw()};
+  host.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f){foc=b.dataset.f;draw()}else if(b.dataset.k)press(b.dataset.k)};
+  host._key=e=>{if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('del');else if(e.key==='Tab'&&f.length>1){e.preventDefault();press('nx')}else if(e.key==='Enter'){const c=$('#chk');if(c)c.click()}};
+  return ()=>{if(mode==='num')return val.v===''?null:{v:+val.v};const n=val.n,d=val.d,w=mode==='mixed'?val.w:'';
+    if(n===''&&d===''){if(w==='')return null;return {w:+w,n:0,d:1}}
+    if(n===''||d==='')return {err:'Trage Zähler und Nenner ein.'};if(+d===0)return {err:'Der Nenner darf nicht 0 sein.'};return {w:w===''?0:+w,n:+n,d:+d}}}
+document.addEventListener('keydown',e=>{const h=$('.inp');if(h&&h._key&&S)h._key(e)});
+function fb(cls,html){const f=$('#fbk');f.className='fbk '+cls;f.innerHTML=html}
+function submit(v,btn){const t=S.task;const r=t.check(v)||{ok:false};
+  if(r.form&&S.type!=='exam'){fb('hint',r.msg);sSoft();return}
+  if(S.type==='exam'){S.locked=true;record(t,r.ok&&!r.form,r.ok&&!r.form);if(!(r.ok&&!r.form))S.wrongs.push(t);const rr=S.res[t.topic]||(S.res[t.topic]=[0,0]);rr[1]++;if(r.ok&&!r.form){rr[0]++;S.ok++;addStar()}S.n++;if(btn)btn.classList.add('sel');
+    $('#act').innerHTML='<button class="btn main" id="nx">Weiter</button>';$('#nx').onclick=next;fb('sol','Antwort gespeichert.');return}
+  if(r.ok){S.locked=true;if(btn)btn.classList.add('yes');record(t,S.att===0,true);addStar(btn||$('#chk'));sGood();
+    fb('good',`<b>${S.att===0?pick(['Super!','Richtig!','Stark gemacht!','Genau!','Klasse!']):'Jetzt stimmt es!'}</b> Du bekommst einen Stern.`+(r.note?' '+r.note:''));done();return}
+  S.att++;if(btn){btn.classList.add('no');btn.disabled=true}
+  if(S.att===1){sSoft();fb('hint',`<b>Noch nicht ganz.</b> ${r.hint||t.hint} Versuch es nochmal.`);return}
+  S.locked=true;record(t,false,false);if(t.showSol)t.showSol();
+  if(t.kind==='choice')document.querySelectorAll('.opt').forEach((b,i)=>{if(t.opts[i]===t.ans)b.classList.add('yes')});
+  fb('sol',`<b>Schau mal, so geht es:</b><ol>${t.steps.map(s=>`<li>${s}</li>`).join('')}</ol><p style="margin:8px 0 0">Lösung: <b>${t.ans}</b></p>`);done()}
+function done(){$('#act').innerHTML='<button class="btn main" id="nx">Weiter</button>';$('#nx').onclick=next;$('#nx').focus()}
+function record(t,first,fin){const s=ts(t.topic),d=dayRec();s.n++;d.n++;d.sec+=Math.min(180,Math.round((Date.now()-S.t0)/1000));if(first){s.ok++;d.ok++}
+  if(first){state.err[t.sub]=Math.max(0,(state.err[t.sub]||0)-.5);if(!state.err[t.sub])delete state.err[t.sub]}else state.err[t.sub]=Math.min(6,(state.err[t.sub]||0)+(fin?.5:1));
+  if(S.type!=='exam'&&!(S.items[S.i]&&S.items[S.i].light)){if(first){s.st++;s.fl=0;if(s.st>=3&&s.lv<3&&t.lv>=s.lv){s.lv++;s.st=0;setTimeout(()=>toast(`${T[t.topic].name}: Stufe ${s.lv} freigeschaltet!`),400)}}else{s.st=0;if(!fin){s.fl++;if(s.fl>=2&&s.lv>1){s.lv--;s.fl=0}}}}
+  save()}
+function addStar(el){state.stars++;save();$('#cntn').textContent=state.stars;if(!el)return;
+  try{const a=el.getBoundingClientRect(),b=$('#cnt').getBoundingClientRect();const f=document.createElement('div');f.className='fly';f.innerHTML=starSvg();f.style.left=(a.left+a.width/2-20)+'px';f.style.top=(a.top-10)+'px';document.body.appendChild(f);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transform=`translate(${b.left-a.left-a.width/2+20}px,${b.top-a.top+10}px) scale(.6)`;f.style.opacity='.2'}));setTimeout(()=>f.remove(),1000)}catch(e){}}
+function endSession(){const got=state.stars-S.stars0;let extra='',bonus=0;const d=dayRec();
+  const isPlan=['today','exam','light','warm','review'].includes(S.type);
+  if(S.type==='today')S.o.plan.idx.forEach(i=>{if(!state.plan.done.includes(i))state.plan.done.push(i)});
+  if(isPlan&&!d.goal){d.goal=true;bonus=5;state.stars+=5;extra=`<p><b>Tagesziel geschafft!</b> Du bekommst 5 Bonus-Sterne und im Dorf geht ein Fenster an.</p>`;sGoal()}
+  if(S.type==='exam'){state.plan.exam={date:todayStr(),ok:S.ok,n:S.n,res:S.res};S.wrongs.forEach(t=>{state.err[t.sub]=Math.min(6,(state.err[t.sub]||0)+.5)})}
+  save();setNav();
+  let ex='';if(S.type==='exam'){const rows=TIDS.map(t=>{const r=S.res[t];if(!r)return '';const p=Math.round(r[0]/r[1]*100);return `<div class="hb"><span style="width:12em">${T[t].name}</span><span class="hbar"><i style="width:${p}%;background:${p>=75?'#17834f':p>=50?'#e0a21b':'#c9372f'}"></i></span><span>${r[0]}/${r[1]}</span></div>`}).join('');
+    const weak=TIDS.filter(t=>S.res[t]&&S.res[t][0]<S.res[t][1]);
+    ex=`<h2>${S.ok} von ${S.n} Aufgaben richtig</h2>${rows}<h3>${weak.length?'Das kannst du noch üben:':'Alles richtig – wow!'}</h3><p>${weak.map(t=>T[t].name).join(' · ')}</p>
+    ${S.wrongs.length?`<details><summary><b>Lösungswege ansehen</b></summary>${S.wrongs.map(t=>`<div style="margin:12px 0;padding:10px;border-radius:12px;background:#f1ece0"><div>${t.q}</div><ol>${t.steps.map(s=>`<li>${s}</li>`).join('')}</ol>Lösung: <b>${t.ans}</b></div>`).join('')}</details>`:''}`}
+  V.innerHTML=`<div class="sky">${skySVG(state.stars,litCount(),got+bonus)}</div><div class="card"><h1>${S.type==='exam'?'Probearbeit fertig!':'Geschafft!'}</h1><p>Du hast <b>${got+bonus}</b> neue Sterne gesammelt. Insgesamt leuchten ${state.stars} Sterne.</p>${extra}${ex}<div class="row"><button class="btn main" id="hm">Zur Startseite</button></div></div>`;
+  $('#hm').onclick=()=>go('home');S=null;view='done';window.scrollTo(0,0)}
+
+/* ================= Test-Zugang & Start ================= */
+window.__app={T,TIDS,genTopic,genSub,genReview,todayPlan,projection,exportCode,importCode,getState:()=>state,setState:s=>{state=norm(s)},setDate:d=>{NOWF=()=>new Date(d)},chk:{chkEq,chkExact,chkMixed,chkImproper},go,startSession,getS:()=>S,submit:v=>submit(v),flush,syncState:()=>sync};
+go('home');initCloud();
+}
+</script>
+</body>
+</html>
