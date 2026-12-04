@@ -139,6 +139,42 @@ textarea{width:100%;min-height:90px;font:15px/1.4 ui-monospace,Menlo,monospace;b
 @media(prefers-reduced-motion:reduce){.st-new,.tw1,.tw2,.flake{animation:none}.fly{display:none}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--g);color:var(--ink);font-weight:900;padding:12px 20px;border-radius:16px;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .hide{display:none!important}
+/* ===== Übungsansicht passt sich dem Bildschirm an ===== */
+body.prac{height:100vh;height:100dvh;overflow:hidden}
+body.prac main{height:calc(100vh - var(--hh,72px));height:calc(100dvh - var(--hh,72px));display:flex;flex-direction:column;padding-top:8px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+body.prac main>.card{flex:1;min-height:0;display:flex;flex-direction:column;margin:8px 0 0;padding:clamp(12px,1.8vh,24px);overflow:auto;-webkit-overflow-scrolling:touch}
+body.prac .act.stick{position:sticky;bottom:-1px;background:var(--sn);padding:10px 0 2px;margin-top:10px}
+body.prac #task{flex:1;min-height:0;display:flex;flex-direction:column}
+body.prac .q{font-size:clamp(18px,2.3vh,25px);margin-bottom:clamp(6px,1vh,10px)}
+body.prac .tw{flex:1;min-height:0;display:grid;align-items:stretch;grid-template-rows:minmax(0,1fr) auto;gap:clamp(8px,1.4vh,16px)}
+body.prac .tw.novis{grid-template-rows:auto;align-content:start}
+body.prac .tw.novis .vis{display:none}
+body.prac .vis{min-height:0;display:flex;flex-direction:column}
+body.prac .vis .stage{flex:1;min-height:120px;max-width:none!important;width:100%;margin:0!important;display:flex}
+body.prac .vis .stage{position:relative}body.prac .vis .stage svg{position:absolute;inset:0;width:100%;height:100%}
+body.prac .gtools{margin-top:6px}
+body.prac .gtools button{min-height:clamp(40px,4.6vh,48px)}
+.side{min-height:0}
+@media(min-width:600px){.side.haspad{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 18px;align-items:start}.side.haspad .inp{grid-row:1/span 2}.side.haspad .fbk{margin-top:0}}
+body.prac .fbk{max-height:38vh;max-height:38dvh;overflow:auto}
+body.prac .act{margin-top:clamp(8px,1.2vh,14px)}
+body.prac .side.resolved .keys{display:none}
+body.prac .side.resolved .disp{min-height:0;margin-bottom:0}
+body.prac .disp{min-height:clamp(70px,10vh,120px);margin-bottom:clamp(6px,1vh,10px)}
+body.prac .fld{min-height:clamp(40px,4.8vh,52px);font-size:clamp(22px,3vh,30px)}
+body.prac .keys{gap:clamp(5px,.8vh,8px)}
+body.prac .keys button{min-height:clamp(44px,5.6vh,62px);font-size:clamp(20px,2.8vh,26px)}
+body.prac .keys .k2{font-size:clamp(14px,1.8vh,17px)}body.prac .opt{min-height:clamp(52px,6vh,64px)}
+body.prac .opts.cmp .opt{min-height:clamp(64px,8vh,90px)}
+body.prac .tile,body.prac .slot{min-height:clamp(64px,8vh,84px)}
+@media(orientation:landscape) and (min-width:900px){
+ body.prac .tw:not(.novis){grid-template-columns:minmax(0,1fr) minmax(320px,390px);grid-template-rows:minmax(0,1fr)}
+ body.prac .tw:not(.novis) .side{overflow:auto;display:block}
+ body.prac .tw:not(.novis) .side .fbk{margin-top:12px}
+ body.prac .tw.wide:not(.novis){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+}
+@media(max-height:520px){body.prac{height:auto;overflow:auto}body.prac main{height:auto}}
+
 @media(max-width:600px){nav button{padding:8px 10px;font-size:15px}.logo span{display:none}}
 </style>
 </head>
@@ -276,7 +312,7 @@ function geoG(){
 }
 function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:0,y:0}}
 function geoCtl(svg,S,legs,tools){
-  const g=svg.querySelector('#geo');const st={x:200,y:300,r:0};let mode=null,off=null,zoom=1;
+  const g=svg.querySelector('#geo');const st={x:200,y:322,r:0};let mode=null,off=null,zoom=1;
   const apply=()=>g.setAttribute('transform',`translate(${r1(st.x)} ${r1(st.y)}) rotate(${r1(-st.r)})`);
   apply();
   const snapRot=()=>{for(const l of legs){let d=((st.r-l)%180+180)%180;if(d>90)d-=180;if(Math.abs(d)<1.6){st.r-=d}}};
@@ -291,7 +327,7 @@ function geoCtl(svg,S,legs,tools){
   tools.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.g;
     if(k==='l')st.r+=1;if(k==='r')st.r-=1;if(k==='s'){st.x=S[0];st.y=S[1]}
     if(k==='z'){zoom=zoom===1?1.7:zoom===1.7?2.5:1;b.textContent=zoom===1?'Lupe':'Lupe '+zoom+'×';setZoom()}
-    if(k==='x'){st.x=200;st.y=300;st.r=0;zoom=1;setZoom();tools.querySelector('[data-g=z]').textContent='Lupe'}
+    if(k==='x'){st.x=200;st.y=322;st.r=0;zoom=1;setZoom();tools.querySelector('[data-g=z]').textContent='Lupe'}
     apply()};
   return st;
 }
@@ -490,7 +526,7 @@ function projection(){const D=dayNum(),out={},goal=dayGet().goal;const P=pend();
 let view='home',S=null;
 const V=$('#view');
 function setNav(){document.querySelectorAll('#nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view&&!S));$('#cntn').textContent=state.stars;$('#snd').textContent=state.sound?'Töne an':'Töne aus'}
-function go(v,arg){view=v;S=null;({home:renderHome,topics:renderTopics,topic:renderTopic,sky:renderSky,parents:renderParents}[v]||renderHome)(arg);setNav();window.scrollTo(0,0)}
+function go(v,arg){view=v;S=null;document.body.classList.remove('prac');({home:renderHome,topics:renderTopics,topic:renderTopic,sky:renderSky,parents:renderParents}[v]||renderHome)(arg);setNav();window.scrollTo(0,0)}
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='snd'){state.sound=!state.sound;save();setNav();if(state.sound)sGood();return}go(b.dataset.v)};
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 
@@ -603,7 +639,7 @@ b7:()=>`${lineSVG({s:0,R:2,d:4,arrow:3})}<p>Zwischen 0 und 1 sind <b>4 gleiche A
 };
 
 /* ================= Übungs-Ablauf ================= */
-function startExamIntro(){S=null;view='exam';setNav();V.innerHTML=`<div class="card"><h1>Probearbeit</h1><p>${TIDS.length*2} Aufgaben aus allen Themen.</p><p>Du bekommst keine Tipps und hast keinen Zeitdruck. Mach Pausen, wenn du willst.</p><p>Am Ende siehst du, was schon gut klappt und was du noch üben kannst.</p><div class="row"><button class="btn main" id="go">Starten</button><button class="btn sec" id="bk">Zurück</button></div></div>`;$('#go').onclick=()=>startSession('exam',{});$('#bk').onclick=()=>go('home')}
+function startExamIntro(){S=null;document.body.classList.remove('prac');view='exam';setNav();V.innerHTML=`<div class="card"><h1>Probearbeit</h1><p>${TIDS.length*2} Aufgaben aus allen Themen.</p><p>Du bekommst keine Tipps und hast keinen Zeitdruck. Mach Pausen, wenn du willst.</p><p>Am Ende siehst du, was schon gut klappt und was du noch üben kannst.</p><div class="row"><button class="btn main" id="go">Starten</button><button class="btn sec" id="bk">Zurück</button></div></div>`;$('#go').onclick=()=>startSession('exam',{});$('#bk').onclick=()=>go('home')}
 function startSession(type,o){const items=[];let title='';
   if(type==='today'){const tp=o.plan.topics;const per=Math.max(2,Math.min(5,Math.ceil(10/tp.length)));tp.forEach(t=>{items.push({k:'card',t});for(let i=0;i<per;i++)items.push({k:'task',t})});for(let i=0;i<3;i++)items.push({k:'task',rev:true});title='Heute';}
   else if(type==='topic'){items.push({k:'task',t:o.tid,lv:o.lv});for(let i=1;i<8;i++)items.push({k:'task',t:o.tid,lv:o.lv});title=T[o.tid].name}
@@ -613,14 +649,14 @@ function startSession(type,o){const items=[];let title='';
   else{for(let i=0;i<12;i++)items.push({k:'task',rev:true});title='Wiederholen'}
   S={type,o,items,i:-1,title,stars0:state.stars,ok:0,n:0,res:{},wrongs:[],last:''};view='practice';setNav();next()}
 function next(){S.i++;if(S.i>=S.items.length)return endSession();const it=S.items[S.i];
-  if(it.k==='card'){renderShell(`<h1>${T[it.t].name}</h1>${CARDS[it.t]()}<div class="act"><button class="btn main" id="nx">Verstanden – los!</button></div>`);$('#nx').onclick=next;return}
+  if(it.k==='card'){renderShell(`<h1>${T[it.t].name}</h1>${CARDS[it.t]()}<div class="act stick"><button class="btn main" id="nx">Verstanden – los!</button></div>`);$('#nx').onclick=next;return}
   let t;if(it.rev)t=genReview(it.light,S.last,S.type==='today'?S.o.plan.topics.concat(TIDS.filter(x=>ts(x).n>0)):null);else t=genTopic(it.t,it.lv||ts(it.t).lv,S.last);
   S.last=t.q;S.task=t;S.att=0;S.t0=Date.now();S.locked=false;renderShell('<div id="task"></div>');mountTask()}
-function renderShell(inner){const tasks=S.items.filter(x=>x.k==='task').length,doneT=S.items.slice(0,S.i).filter(x=>x.k==='task').length;
+function renderShell(inner){document.body.classList.add('prac');fitH();const tasks=S.items.filter(x=>x.k==='task').length,doneT=S.items.slice(0,S.i).filter(x=>x.k==='task').length;
   V.innerHTML=`<div class="ph"><span class="t">${S.title}</span><span class="dots">${S.items.filter(x=>x.k==='task').map((_,i)=>`<i class="${i<doneT?'d':i===doneT?'c':''}"></i>`).join('')}</span><button class="ib" id="ps">Pause</button></div><div class="card">${inner}</div>`;
   $('#ps').onclick=()=>{flush();go('home')}}
-function mountTask(){const t=S.task,box=$('#task');const two=['pad','measure','draw','color','mark'].includes(t.kind)&&t.vis!==undefined||['measure','draw','color'].includes(t.kind);
-  box.innerHTML=`<div class="q">${t.q}</div><div class="tw ${two?'two':''}"><div class="vis" id="vis">${t.vis||''}</div><div class="inp" id="inp"></div></div><div class="fbk" id="fbk" aria-live="polite"></div><div class="act" id="act"></div>`;
+function mountTask(){const t=S.task,box=$('#task');const hasVis=!!t.vis||['measure','draw','color','mark'].includes(t.kind);const hasPad=t.kind==='pad'||t.kind==='measure';const wide=t.kind==='mark';
+  box.innerHTML=`<div class="q">${t.q}</div><div class="tw ${hasVis?'':'novis'} ${wide?'wide':''}"><div class="vis" id="vis">${t.vis||''}</div><div class="side ${hasPad?'haspad':''}" id="side"><div class="inp" id="inp"></div><div class="fbk" id="fbk" aria-live="polite"></div><div class="act" id="act"></div></div></div>`;
   const inp=$('#inp'),vis=$('#vis');t.get=null;
   if(t.kind==='choice'){inp.innerHTML=`<div class="opts ${t.cls||''}">${t.opts.map((o,i)=>`<button class="opt" data-i="${i}">${t.show?t.show(o):o}</button>`).join('')}</div>`;
     inp.onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled||S.locked)return;submit(t.opts[+b.dataset.i],b)}}
@@ -663,7 +699,7 @@ function fb(cls,html){const f=$('#fbk');f.className='fbk '+cls;f.innerHTML=html}
 function submit(v,btn){const t=S.task;const r=t.check(v)||{ok:false};
   if(r.form&&S.type!=='exam'){fb('hint',r.msg);sSoft();return}
   if(S.type==='exam'){S.locked=true;record(t,r.ok&&!r.form,r.ok&&!r.form);if(!(r.ok&&!r.form))S.wrongs.push(t);const rr=S.res[t.topic]||(S.res[t.topic]=[0,0]);rr[1]++;if(r.ok&&!r.form){rr[0]++;S.ok++;addStar()}S.n++;if(btn)btn.classList.add('sel');
-    $('#act').innerHTML='<button class="btn main" id="nx">Weiter</button>';$('#nx').onclick=next;fb('sol','Antwort gespeichert.');return}
+    $('#side').classList.add('resolved');$('#act').innerHTML='<button class="btn main" id="nx">Weiter</button>';$('#nx').onclick=next;fb('sol','Antwort gespeichert.');return}
   if(r.ok){S.locked=true;if(btn)btn.classList.add('yes');record(t,S.att===0,true);addStar(btn||$('#chk'));sGood();
     fb('good',`<b>${S.att===0?pick(['Super!','Richtig!','Stark gemacht!','Genau!','Klasse!']):'Jetzt stimmt es!'}</b> Du bekommst einen Stern.`+(r.note?' '+r.note:''));done();return}
   S.att++;if(btn){btn.classList.add('no');btn.disabled=true}
@@ -671,7 +707,7 @@ function submit(v,btn){const t=S.task;const r=t.check(v)||{ok:false};
   S.locked=true;record(t,false,false);if(t.showSol)t.showSol();
   if(t.kind==='choice')document.querySelectorAll('.opt').forEach((b,i)=>{if(t.opts[i]===t.ans)b.classList.add('yes')});
   fb('sol',`<b>Schau mal, so geht es:</b><ol>${t.steps.map(s=>`<li>${s}</li>`).join('')}</ol><p style="margin:8px 0 0">Lösung: <b>${t.ans}</b></p>`);done()}
-function done(){$('#act').innerHTML='<button class="btn main" id="nx">Weiter</button>';$('#nx').onclick=next;$('#nx').focus()}
+function done(){const sd=$('#side');if(sd)sd.classList.add('resolved');$('#act').innerHTML='<button class="btn main" id="nx">Weiter</button>';$('#nx').onclick=next;$('#nx').focus()}
 function record(t,first,fin){const s=ts(t.topic),d=dayRec();s.n++;d.n++;d.sec+=Math.min(180,Math.round((Date.now()-S.t0)/1000));if(first){s.ok++;d.ok++}
   if(first){state.err[t.sub]=Math.max(0,(state.err[t.sub]||0)-.5);if(!state.err[t.sub])delete state.err[t.sub]}else state.err[t.sub]=Math.min(6,(state.err[t.sub]||0)+(fin?.5:1));
   if(S.type!=='exam'&&!(S.items[S.i]&&S.items[S.i].light)){if(first){s.st++;s.fl=0;if(s.st>=3&&s.lv<3&&t.lv>=s.lv){s.lv++;s.st=0;setTimeout(()=>toast(`${T[t.topic].name}: Stufe ${s.lv} freigeschaltet!`),400)}}else{s.st=0;if(!fin){s.fl++;if(s.fl>=2&&s.lv>1){s.lv--;s.fl=0}}}}
@@ -679,7 +715,7 @@ function record(t,first,fin){const s=ts(t.topic),d=dayRec();s.n++;d.n++;d.sec+=M
 function addStar(el){state.stars++;save();$('#cntn').textContent=state.stars;if(!el)return;
   try{const a=el.getBoundingClientRect(),b=$('#cnt').getBoundingClientRect();const f=document.createElement('div');f.className='fly';f.innerHTML=starSvg();f.style.left=(a.left+a.width/2-20)+'px';f.style.top=(a.top-10)+'px';document.body.appendChild(f);
     requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transform=`translate(${b.left-a.left-a.width/2+20}px,${b.top-a.top+10}px) scale(.6)`;f.style.opacity='.2'}));setTimeout(()=>f.remove(),1000)}catch(e){}}
-function endSession(){const got=state.stars-S.stars0;let extra='',bonus=0;const d=dayRec();
+function endSession(){document.body.classList.remove('prac');const got=state.stars-S.stars0;let extra='',bonus=0;const d=dayRec();
   const isPlan=['today','exam','light','warm','review'].includes(S.type);
   if(S.type==='today')S.o.plan.idx.forEach(i=>{if(!state.plan.done.includes(i))state.plan.done.push(i)});
   if(isPlan&&!d.goal){d.goal=true;bonus=5;state.stars+=5;extra=`<p><b>Tagesziel geschafft!</b> Du bekommst 5 Bonus-Sterne und im Dorf geht ein Fenster an.</p>`;sGoal()}
@@ -692,9 +728,11 @@ function endSession(){const got=state.stars-S.stars0;let extra='',bonus=0;const 
   V.innerHTML=`<div class="sky">${skySVG(state.stars,litCount(),got+bonus)}</div><div class="card"><h1>${S.type==='exam'?'Probearbeit fertig!':'Geschafft!'}</h1><p>Du hast <b>${got+bonus}</b> neue Sterne gesammelt. Insgesamt leuchten ${state.stars} Sterne.</p>${extra}${ex}<div class="row"><button class="btn main" id="hm">Zur Startseite</button></div></div>`;
   $('#hm').onclick=()=>go('home');S=null;view='done';window.scrollTo(0,0)}
 
+function fitH(){const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}
+addEventListener('resize',fitH);addEventListener('orientationchange',()=>setTimeout(fitH,250));
 /* ================= Test-Zugang & Start ================= */
 window.__app={T,TIDS,genTopic,genSub,genReview,todayPlan,projection,exportCode,importCode,getState:()=>state,setState:s=>{state=norm(s)},setDate:d=>{NOWF=()=>new Date(d)},chk:{chkEq,chkExact,chkMixed,chkImproper},go,startSession,getS:()=>S,submit:v=>submit(v),flush,syncState:()=>sync};
-go('home');initCloud();
+fitH();go('home');initCloud();
 }
 </script>
 </body>
